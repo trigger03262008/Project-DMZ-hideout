@@ -4,5 +4,8 @@
   "block.dmzhideout.med_station": "メッドステーション",
   "block.dmzhideout.trading_center": "トレーディングセンター",
   "block.dmzhideout.salvage_workbench": "解体ワークベンチ",
-  "itemGroup.dmzhideout": "Project DMZ: Hideout"
+  "itemGroup.dmzhideout": "Project DMZ: Hideout",
+  "message.dmzhideout.core.overlap": "設置できません：他の所有者のセーフゾーンと重なっています。",
+  "message.dmzhideout.core.activated": "ハイドアウト・コア起動：半径%sマス（上下%sマス）。",
+  "message.dmzhideout.core.relocated": "ハイドアウト・コア起動：半径%sマス（上下%sマス）。旧拠点の保護は解除されました。"
 }

@@ -39,7 +39,7 @@ public final class HideoutBlocks {
                     .mapColor(MapColor.METAL).strength(5.0F, 1200.0F)
                     .requiresCorrectToolForDrops()));
     public static final RegistryObject<Item> HIDEOUT_CORE_ITEM = ITEMS.register("hideout_core",
-            () -> new BlockItem(HIDEOUT_CORE.get(), new Item.Properties().stacksTo(1)));
+            () -> new HideoutCoreItem(HIDEOUT_CORE.get(), new Item.Properties().stacksTo(1)));
 
     public static final RegistryObject<Block> STASH = BLOCKS.register("stash",
             () -> new FacilityBlock(FacilityBlock.Kind.STASH, BlockBehaviour.Properties.of()

@@ -4,5 +4,8 @@
   "block.dmzhideout.med_station": "Med Station",
   "block.dmzhideout.trading_center": "Trading Center",
   "block.dmzhideout.salvage_workbench": "Salvage Workbench",
-  "itemGroup.dmzhideout": "Project DMZ: Hideout"
+  "itemGroup.dmzhideout": "Project DMZ: Hideout",
+  "message.dmzhideout.core.overlap": "Cannot place Hideout Core: overlaps another owner's safe zone.",
+  "message.dmzhideout.core.activated": "Hideout Core active: radius %s blocks (vertical ±%s).",
+  "message.dmzhideout.core.relocated": "Hideout Core active: radius %s blocks (vertical ±%s). Previous core protection ended."
 }

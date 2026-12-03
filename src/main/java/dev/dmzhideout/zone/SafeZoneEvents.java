@@ -3,6 +3,7 @@ package dev.dmzhideout.zone;
 import dev.dmzhideout.DMZHideout;
 import dev.dmzhideout.config.HideoutConfig;
 import dev.dmzhideout.block.StashBlockEntity;
+import dev.dmzhideout.block.HideoutBlocks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -60,8 +61,43 @@ public final class SafeZoneEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void placeBlock(BlockEvent.EntityPlaceEvent event) {
-        if (event.getLevel() instanceof ServerLevel level &&
-                denied(level, event.getPos(), event.getEntity())) event.setCanceled(true);
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (denied(level, event.getPos(), event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
+        // Forge rolls back canceled placement snapshots and restores the item.
+        if (event.getPlacedBlock().is(HideoutBlocks.HIDEOUT_CORE.get()) &&
+                event.getEntity() instanceof ServerPlayer player &&
+                !SafeZoneSavedData.of(level).canClaim(level, event.getPos(),
+                        SafeZoneSavedData.ownerKey(player))) {
+            player.displayClientMessage(Component.translatable(
+                    "message.dmzhideout.core.overlap"), true);
+            event.setCanceled(true);
+        }
+    }
+
+    // Commit only after ordinary protection handlers have accepted placement.
+    // setPlacedBy runs before Forge's cancellable placement event and must not
+    // mutate the authoritative claim or remove the placed block.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void registerCore(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) ||
+                !(event.getEntity() instanceof ServerPlayer player) ||
+                !event.getPlacedBlock().is(HideoutBlocks.HIDEOUT_CORE.get())) return;
+        SafeZoneSavedData data = SafeZoneSavedData.of(level);
+        String owner = SafeZoneSavedData.ownerKey(player);
+        if (!data.canClaim(level, event.getPos(), owner)) {
+            event.setCanceled(true);
+            player.displayClientMessage(Component.translatable(
+                    "message.dmzhideout.core.overlap"), true);
+            return;
+        }
+        boolean relocated = data.activeCore(player) != null;
+        data.claim(level, event.getPos(), owner);
+        player.displayClientMessage(Component.translatable(
+                relocated ? "message.dmzhideout.core.relocated" : "message.dmzhideout.core.activated",
+                HideoutConfig.horizontal(), HideoutConfig.vertical()), false);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

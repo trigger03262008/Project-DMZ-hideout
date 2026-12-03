@@ -88,10 +88,9 @@ public final class SafeZoneSavedData extends SavedData {
     public boolean canClaim(ServerLevel level, BlockPos pos, String newOwner) {
         String dimension = level.dimension().location().toString();
         for (Zone zone : zones.values()) {
-            if (zone.ownerKey().equals(newOwner) || !zone.dimension().equals(dimension))
-                continue; // relocating an owner's old zone is legal
-            if (ZoneGeometry.overlaps(zone.center().getX(), zone.center().getY(),
-                    zone.center().getZ(), pos.getX(), pos.getY(), pos.getZ(),
+            if (ZoneGeometry.claimConflict(zone.ownerKey(), zone.dimension(),
+                    zone.center().getX(), zone.center().getY(), zone.center().getZ(),
+                    newOwner, dimension, pos.getX(), pos.getY(), pos.getZ(),
                     HideoutConfig.horizontal(), HideoutConfig.vertical())) return false;
         }
         return true;

@@ -15,6 +15,20 @@ public final class ZoneGeometrySmokeTest {
         assert !ZoneGeometry.overlaps(0, 64, 0, 0, 64, 25, 12, 12);
         // Large coordinates: squared-distance arithmetic must not overflow int.
         assert !ZoneGeometry.contains(-30000000, 64, -30000000, 30000000, 64, 30000000, 12, 12);
-        System.out.println("Safe-zone geometry tests: OK");
+        assert ZoneGeometry.claimConflict("team:a", "overworld", 0,64,0,
+                "team:b", "overworld", 24,64,0, 12,12);
+        assert !ZoneGeometry.claimConflict("team:a", "overworld", 0,64,0,
+                "team:b", "overworld", 25,64,0, 12,12);
+        assert !ZoneGeometry.claimConflict("team:a", "overworld", 0,64,0,
+                "team:a", "overworld", 1,64,0, 12,12);
+        assert !ZoneGeometry.claimConflict("team:a", "overworld", 0,64,0,
+                "team:b", "nether", 0,64,0, 12,12);
+        assert ZoneGeometry.claimConflict("player:solo", "overworld", 0,64,0,
+                "team:a", "overworld", 0,64,0, 12,12);
+        assert ZoneGeometry.claimConflict("team:a", "overworld", 0,64,0,
+                "team:b", "overworld", 0,88,0, 12,12);
+        assert !ZoneGeometry.claimConflict("team:a", "overworld", 0,64,0,
+                "team:b", "overworld", 0,89,0, 12,12);
+        System.out.println("Safe-zone geometry and claim policy tests: OK");
     }
 }

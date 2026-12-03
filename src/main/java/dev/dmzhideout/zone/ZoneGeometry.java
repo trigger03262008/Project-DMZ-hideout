@@ -13,6 +13,17 @@ public final class ZoneGeometry {
                 (long) horizontalRadius * horizontalRadius;
     }
 
+    /** An owner's previous core can be relocated, and dimensions are independent. */
+    public static boolean claimConflict(String existingOwner, String existingDimension,
+                                        int ax, int ay, int az,
+                                        String proposedOwner, String proposedDimension,
+                                        int bx, int by, int bz,
+                                        int horizontalRadius, int verticalRadius) {
+        return !existingOwner.equals(proposedOwner) &&
+                existingDimension.equals(proposedDimension) &&
+                overlaps(ax, ay, az, bx, by, bz, horizontalRadius, verticalRadius);
+    }
+
     public static boolean overlaps(int ax, int ay, int az, int bx, int by, int bz,
                                    int horizontalRadius, int verticalRadius) {
         long dx = (long) ax - bx;
