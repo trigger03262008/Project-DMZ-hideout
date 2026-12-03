@@ -1,3 +1,7 @@
+# Hideout v0.5.1 — deferred core claim finalization
+
+Core claims are reserved during placement and finalized at the end of the server tick, after late event cancellations. See [implementation and acceptance notes](docs/DMZ-HID-0001-v0.5.1.md). Existing save/API compatibility is retained; runtime testing is pending.
+
 # Project DMZ: Hideout v0.4.0 — Stash rig equipment controls
 
 **v0.4.0:** the reserved **RIG** equipment box is now functional when Inventory v0.8.0 is installed; every other reserved equipment box remains locked. From the Stash UI, move a rig item into the player's real 9×3 main inventory, then **left-click RIG** to equip it (mouse wheel over RIG cycles among available rigs), **right-click RIG** to unequip, or **Shift+right-click RIG** to cancel a pending change. A clickable 9-position size strip above the real hotbar permits picking two slot types to swap, without moving the held items. Inventory validates and owns all server-side changes; Hideout has no direct dependency and never duplicates equipment.
