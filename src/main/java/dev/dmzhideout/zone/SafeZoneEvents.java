@@ -48,6 +48,13 @@ public final class SafeZoneEvents {
                 HideoutConfig.horizontal(), HideoutConfig.vertical());
     }
 
+    /** Called only when a physical core is actually replaced on the server. */
+    public static void invalidateCorePlacement(ServerLevel level, BlockPos pos) {
+        CoreClaimQueue<Placement> queue = PENDING.get(level.getServer());
+        if (queue != null) queue.invalidate(level.dimension().location().toString(),
+                pos.getX(), pos.getY(), pos.getZ());
+    }
+
     private static boolean isSafe(ServerLevel world, BlockPos pos) {
         return SafeZoneSavedData.of(world).at(world, pos) != null;
     }

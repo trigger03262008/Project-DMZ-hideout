@@ -1,3 +1,7 @@
+# Hideout v0.5.2 — core lifecycle and inspection
+
+Invalidate pending claims when their physical core is removed, preventing a replacement at the same coordinates from inheriting the old reservation. Empty main hand right-click inspects the exact core status without commands. See [acceptance notes](docs/DMZ-HID-0001-v0.5.2.md).
+
 # Hideout v0.5.1 — deferred core claim finalization
 
 Core claims are reserved during placement and finalized at the end of the server tick, after late event cancellations. See [implementation and acceptance notes](docs/DMZ-HID-0001-v0.5.1.md). Existing save/API compatibility is retained; runtime testing is pending.

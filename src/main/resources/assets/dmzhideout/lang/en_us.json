@@ -8,5 +8,8 @@
   "message.dmzhideout.core.overlap": "Cannot place Hideout Core: overlaps another owner's safe zone.",
   "message.dmzhideout.core.activated": "Hideout Core active: radius %s blocks (vertical ±%s).",
   "message.dmzhideout.core.relocated": "Hideout Core active: radius %s blocks (vertical ±%s). Previous core protection ended.",
-  "message.dmzhideout.core.inactive": "Hideout Core is inactive: claim changed before activation. Recover the block and try again."
+  "message.dmzhideout.core.inactive": "Hideout Core is inactive: claim changed before activation. Recover the block and try again.",
+  "message.dmzhideout.core.status_inactive": "Inactive core. No safe zone is registered at this block.",
+  "message.dmzhideout.core.status_owned": "Your active core: radius %s blocks (vertical ±%s).",
+  "message.dmzhideout.core.status_foreign": "Another owner's active core."
 }

@@ -28,6 +28,12 @@ public final class CoreClaimQueue<T> {
         return false;
     }
 
+    /** A removed physical core cannot authorize a later replacement at that position. */
+    public void invalidate(String dimension, int x, int y, int z) {
+        pending.removeIf(entry -> entry.dimension().equals(dimension) &&
+                entry.x() == x && entry.y() == y && entry.z() == z);
+    }
+
     /** Preserve event order (including successive same-owner relocations). */
     public List<Entry<T>> drainAccepted() {
         List<Entry<T>> accepted = pending.stream()

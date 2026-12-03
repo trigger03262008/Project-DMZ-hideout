@@ -8,5 +8,8 @@
   "message.dmzhideout.core.overlap": "設置できません：他の所有者のセーフゾーンと重なっています。",
   "message.dmzhideout.core.activated": "ハイドアウト・コア起動：半径%sマス（上下%sマス）。",
   "message.dmzhideout.core.relocated": "ハイドアウト・コア起動：半径%sマス（上下%sマス）。旧拠点の保護は解除されました。",
-  "message.dmzhideout.core.inactive": "ハイドアウト・コアは未起動です：確定前に保護範囲が変化しました。回収して再設置してください。"
+  "message.dmzhideout.core.inactive": "ハイドアウト・コアは未起動です：確定前に保護範囲が変化しました。回収して再設置してください。",
+  "message.dmzhideout.core.status_inactive": "未起動のコアです。このブロックにはセーフゾーンが登録されていません。",
+  "message.dmzhideout.core.status_owned": "自分の有効なコア：半径%sマス（上下%sマス）。",
+  "message.dmzhideout.core.status_foreign": "他の所有者の有効なコアです。"
 }
