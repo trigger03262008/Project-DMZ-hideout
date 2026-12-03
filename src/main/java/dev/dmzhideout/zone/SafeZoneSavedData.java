@@ -85,6 +85,15 @@ public final class SafeZoneSavedData extends SavedData {
         return null;
     }
 
+    /** Exact active core lookup; an inert core inside a protected area is not active. */
+    public Zone coreAt(ServerLevel level, BlockPos pos) {
+        String dimension = level.dimension().location().toString();
+        for (Zone zone : zones.values()) {
+            if (zone.dimension().equals(dimension) && zone.center().equals(pos)) return zone;
+        }
+        return null;
+    }
+
     public boolean canClaim(ServerLevel level, BlockPos pos, String newOwner) {
         String dimension = level.dimension().location().toString();
         for (Zone zone : zones.values()) {

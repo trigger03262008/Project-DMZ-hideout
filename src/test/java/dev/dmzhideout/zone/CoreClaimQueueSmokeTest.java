@@ -22,6 +22,20 @@ public final class CoreClaimQueueSmokeTest {
         assert accepted.get(1).payload().equals("relocate");
         assert queue.drainAccepted().isEmpty();
         assert !queue.conflicts("team:a", "overworld", 0, 64, 0, 12, 12);
-        System.out.println("Core claim reservation and late cancellation tests: OK");
+        // Remove before finalization, then replace at the same coordinates.
+        queue.add("team:a", "overworld", 0, 64, 0, () -> false, "removed");
+        queue.add("team:b", "nether", 0, 64, 0, () -> false, "other_dimension");
+        queue.add("team:a", "overworld", 40, 64, 0, () -> false, "other_position");
+        queue.invalidate("overworld", 0, 64, 0);
+        assert !queue.conflicts("team:c", "overworld", 0, 64, 0, 12, 12);
+        assert queue.conflicts("team:c", "nether", 0, 64, 0, 12, 12);
+        queue.add("team:c", "overworld", 0, 64, 0, () -> false, "replacement");
+        var remaining = queue.drainAccepted();
+        assert remaining.size() == 3;
+        assert remaining.get(0).payload().equals("other_dimension");
+        assert remaining.get(1).payload().equals("other_position");
+        assert remaining.get(2).payload().equals("replacement");
+        assert remaining.stream().noneMatch(e -> e.payload().equals("removed"));
+        System.out.println("Core claim reservation, removal and late cancellation tests: OK");
     }
 }
