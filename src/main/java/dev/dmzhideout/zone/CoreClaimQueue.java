@@ -8,13 +8,18 @@ import java.util.function.BooleanSupplier;
 /** Server-thread reservation queue, independent of Minecraft for regression tests. */
 public final class CoreClaimQueue<T> {
     public record Entry<T>(String owner, String dimension, int x, int y, int z,
-                           BooleanSupplier cancelled, T payload) { }
+                           BooleanSupplier cancelled, T payload, int horizontal, int vertical) { }
     private final List<Entry<T>> pending = new ArrayList<>();
 
     public void add(String owner, String dimension, int x, int y, int z,
                     BooleanSupplier cancelled, T payload) {
+        add(owner, dimension, x, y, z, cancelled, payload, -1, -1);
+    }
+
+    public void add(String owner, String dimension, int x, int y, int z,
+                    BooleanSupplier cancelled, T payload, int horizontal, int vertical) {
         pending.add(new Entry<>(Objects.requireNonNull(owner), Objects.requireNonNull(dimension),
-                x, y, z, Objects.requireNonNull(cancelled), Objects.requireNonNull(payload)));
+                x, y, z, Objects.requireNonNull(cancelled), Objects.requireNonNull(payload), horizontal, vertical));
     }
 
     public boolean conflicts(String owner, String dimension, int x, int y, int z,
@@ -23,9 +28,15 @@ public final class CoreClaimQueue<T> {
             if (!entry.cancelled().getAsBoolean() &&
                     ZoneGeometry.claimConflict(entry.owner(), entry.dimension(),
                             entry.x(), entry.y(), entry.z(), owner, dimension,
-                            x, y, z, horizontalRadius, verticalRadius)) return true;
+                            x, y, z, entry.horizontal() < 0 ? horizontalRadius : entry.horizontal(),
+                            entry.vertical() < 0 ? verticalRadius : entry.vertical(),
+                            horizontalRadius, verticalRadius)) return true;
         }
         return false;
+    }
+
+    public boolean hasOwner(String owner) {
+        return pending.stream().anyMatch(e -> e.owner().equals(owner) && !e.cancelled().getAsBoolean());
     }
 
     /** A removed physical core cannot authorize a later replacement at that position. */

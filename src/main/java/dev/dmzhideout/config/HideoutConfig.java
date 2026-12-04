@@ -7,6 +7,9 @@ public final class HideoutConfig {
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.IntValue HORIZONTAL_RADIUS;
     public static final ForgeConfigSpec.IntValue VERTICAL_RADIUS;
+    public static final ForgeConfigSpec.IntValue EXPANSION_HORIZONTAL_STEP;
+    public static final ForgeConfigSpec.IntValue EXPANSION_VERTICAL_STEP;
+    public static final ForgeConfigSpec.IntValue EXPANSION_IRON_COST;
     public static final ForgeConfigSpec.BooleanValue PREVENT_FOREIGN_INTERACTION;
     public static final ForgeConfigSpec.BooleanValue PROTECT_FROM_DAMAGE;
     public static final ForgeConfigSpec.BooleanValue SHOW_BOUNDARY_PARTICLES;
@@ -21,6 +24,12 @@ public final class HideoutConfig {
                 .defineInRange("horizontalRadius", 12, 3, 64);
         VERTICAL_RADIUS = b.comment("Blocks above and below Hideout Core")
                 .defineInRange("verticalRadius", 12, 3, 64);
+        EXPANSION_HORIZONTAL_STEP = b.comment("Horizontal radius added per upgrade (new upgrades only)")
+                .defineInRange("expansionHorizontalStep", 4, 1, 16);
+        EXPANSION_VERTICAL_STEP = b.comment("Vertical radius added per upgrade (new upgrades only)")
+                .defineInRange("expansionVerticalStep", 2, 1, 16);
+        EXPANSION_IRON_COST = b.comment("Provisional iron ingot cost multiplied by current tier; 0 disables upgrades")
+                .defineInRange("expansionIronCost", 32, 0, 256);
         PREVENT_FOREIGN_INTERACTION = b.comment("Deny containers, doors and machines to outsiders")
                 .define("protectInteractions", true);
         PROTECT_FROM_DAMAGE = b.comment("Players in the core zone are immune to incoming damage")
