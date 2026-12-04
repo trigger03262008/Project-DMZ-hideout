@@ -38,8 +38,6 @@ public final class SafeZoneParticleEvents {
         if (player.tickCount % interval != 0) return;
 
         ServerLevel level = player.serverLevel();
-        int radius = HideoutConfig.horizontal();
-        int vertical = HideoutConfig.vertical();
         int margin = HideoutConfig.PARTICLE_VIEW_MARGIN.get();
         int pointCount = HideoutConfig.PARTICLE_RING_POINTS.get();
         SafeZoneSavedData data = SafeZoneSavedData.of(level);
@@ -48,6 +46,8 @@ public final class SafeZoneParticleEvents {
             if (!zone.dimension().equals(level.dimension().location().toString()))
                 continue;
             BlockPos pos = zone.center();
+            int radius = zone.size().horizontal();
+            int vertical = zone.size().vertical();
             if (!SafeZoneParticleMath.closeEnough(
                     pos.getX(), pos.getY(), pos.getZ(),
                     player.getX(), player.getY(), player.getZ(),

@@ -10,6 +10,12 @@
   "message.dmzhideout.core.relocated": "ハイドアウト・コア起動：半径%sマス（上下%sマス）。旧拠点の保護は解除されました。",
   "message.dmzhideout.core.inactive": "ハイドアウト・コアは未起動です：確定前に保護範囲が変化しました。回収して再設置してください。",
   "message.dmzhideout.core.status_inactive": "未起動のコアです。このブロックにはセーフゾーンが登録されていません。",
-  "message.dmzhideout.core.status_owned": "自分の有効なコア：半径%sマス（上下%sマス）。",
-  "message.dmzhideout.core.status_foreign": "他の所有者の有効なコアです。"
+  "message.dmzhideout.core.status_owned": "自分の有効なコア Lv%s：半径%sマス（上下%sマス）。",
+  "message.dmzhideout.core.status_foreign": "他の所有者の有効なコアです。",
+  "message.dmzhideout.core.upgrade_denied": "拡張できません：自分の有効なコアではありません。",
+  "message.dmzhideout.core.upgrade_unavailable": "拡張できません：最大レベルまたは機能無効です。",
+  "message.dmzhideout.core.upgrade_cost": "拡張には鉄インゴット%s個が必要です。",
+  "message.dmzhideout.core.upgrade_conflict": "他拠点との重複または設置確定待ちのため拡張できません。",
+  "message.dmzhideout.core.upgraded": "コア Lv%s に拡張：半径%sマス（上下%sマス）。",
+  "message.dmzhideout.core.upgrade_hint": "鉄インゴットを持って右クリック：%s個、次の半径%sマス（上下%sマス）。"
 }

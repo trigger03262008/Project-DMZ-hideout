@@ -11,7 +11,14 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class HideoutApi {
     public record Home(String ownerKey, String dimension, BlockPos corePosition) { }
+    public record HomeBounds(int tier, int horizontalRadius, int verticalRadius) { }
     private HideoutApi() { }
+
+    public static HomeBounds homeBounds(ServerPlayer player) {
+        var zone = SafeZoneSavedData.of(player.serverLevel()).activeCore(player);
+        return zone == null ? null : new HomeBounds(zone.size().tier(),
+                zone.size().horizontal(), zone.size().vertical());
+    }
 
     public static boolean isSafeZone(ServerLevel level, BlockPos pos) {
         return SafeZoneSavedData.of(level).at(level, pos) != null;

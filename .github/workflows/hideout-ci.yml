@@ -34,6 +34,7 @@ jobs:
           mkdir -p build/pure
           javac --release 17 -d build/pure \
             src/main/java/dev/dmzhideout/zone/ZoneGeometry.java \
+            src/main/java/dev/dmzhideout/zone/CoreExpansion.java \
             src/main/java/dev/dmzhideout/zone/CoreClaimQueue.java \
             src/test/java/dev/dmzhideout/zone/CoreClaimQueueSmokeTest.java \
             src/main/java/dev/dmzhideout/zone/SafeZoneParticleMath.java \
@@ -55,12 +56,12 @@ jobs:
       - name: Verify optional real rig actions in the Stash screen
         run: |
           set -euo pipefail
-          JAR=build/libs/project-dmz-hideout-0.5.2.jar
+          JAR=build/libs/project-dmz-hideout-0.5.3.jar
           jar tf "$JAR" | grep -Fx 'dev/dmzhideout/client/HideoutRigBridge.class'
           grep -Fq 'HideoutRigBridge.equipCell' src/main/java/dev/dmzhideout/client/StashScreen.java
           grep -Fq 'HideoutRigBridge.swap' src/main/java/dev/dmzhideout/client/StashScreen.java
       - uses: actions/upload-artifact@v4
         with:
-          name: project-dmz-hideout-0.5.2
+          name: project-dmz-hideout-0.5.3
           path: build/libs/*.jar
           if-no-files-found: error
