@@ -27,5 +27,11 @@
   "message.dmzhideout.share.unavailable": "Sharing requires a personal core and a current team with no active core.",
   "message.dmzhideout.share.preview": "Transfer personal core at %2$s to team %1$s. Irreversible. Run /hideout share confirm to proceed.",
   "message.dmzhideout.share.denied": "Transfer denied: stand within 8 blocks of your active personal core; no pending placements.",
-  "message.dmzhideout.share.success": "Personal core transferred to team %s."
+  "message.dmzhideout.share.success": "Personal core transferred to team %s.",
+  "gui.dmzhideout.stash.share": "Share",
+  "gui.dmzhideout.stash.upgrade": "Upgrade",
+  "gui.dmzhideout.stash.upgrade_cost": "Next: %s iron ingots",
+  "gui.dmzhideout.stash.upgrade_unavailable": "Upgrade unavailable",
+  "message.dmzhideout.stash.upgraded": "Stash Lv %s: %s slots.",
+  "message.dmzhideout.stash.upgrade_denied": "Upgrade unavailable: check ownership, materials and tier."
 }

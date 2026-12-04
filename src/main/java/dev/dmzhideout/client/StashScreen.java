@@ -21,7 +21,7 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
             GRAY=0xFFA0B1A9, BG=0xFF192622;
     private static final String[] CATEGORIES={"ALL","BLOCK","FOOD","GEAR","MED"};
     private EditBox search;
-    private Button filterButton;
+    private Button filterButton, shareButton, upgradeButton;
     private boolean scrollDrag;
     private int rigChoice;
     private int layoutSelection=-1;
@@ -46,10 +46,10 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
         addRenderableWidget(Button.builder(Component.literal("SORT"),
                 b->HideoutNetwork.request(Action.STASH_SORT,menu.pos()))
                 .bounds(leftPos+529,topPos+18,39,20).build());
-        addRenderableWidget(Button.builder(Component.literal("共有切替"),
+        shareButton=addRenderableWidget(Button.builder(Component.translatable("gui.dmzhideout.stash.share"),
                 b->HideoutNetwork.request(Action.STASH_TOGGLE,menu.pos()))
                 .bounds(leftPos+12,topPos+242,68,22).build());
-        addRenderableWidget(Button.builder(Component.literal("容量強化"),
+        upgradeButton=addRenderableWidget(Button.builder(Component.translatable("gui.dmzhideout.stash.upgrade"),
                 b->HideoutNetwork.request(Action.STASH_UPGRADE,menu.pos()))
                 .bounds(leftPos+85,topPos+242,72,22).build());
     }
@@ -150,6 +150,10 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
                 (menu.maxScroll()+1),385,202,GRAY,false);
         g.drawString(font,"Shift+右クリック：保護 / LOCK",385,224,GRAY,false);
         g.drawString(font,"マウスホイール・バーで上下移動",385,242,GRAY,false);
+        Component upgradeText=menu.upgradeCost()>0?
+                Component.translatable("gui.dmzhideout.stash.upgrade_cost",menu.upgradeCost()):
+                Component.translatable("gui.dmzhideout.stash.upgrade_unavailable");
+        g.drawString(font,font.plainSubstrByWidth(upgradeText.getString(),174),385,258,GRAY,false);
     }
 
     private int[] rigCandidates(){
@@ -245,6 +249,8 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         if(filterButton!=null)filterButton.setMessage(Component.literal(
                 CATEGORIES[Math.min(CATEGORIES.length-1,Math.max(0,menu.filterIndex()))]));
+        if(shareButton!=null)shareButton.active=menu.owner();
+        if(upgradeButton!=null)upgradeButton.active=menu.canUpgrade();
         renderBackground(g);
         super.render(g,mx,my,partial);
         renderTooltip(g,mx,my);

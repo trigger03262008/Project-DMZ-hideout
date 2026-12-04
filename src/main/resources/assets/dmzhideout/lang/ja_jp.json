@@ -27,5 +27,11 @@
   "message.dmzhideout.share.unavailable": "共有には個人拠点と、拠点未登録の所属チームが必要です。",
   "message.dmzhideout.share.preview": "チーム %s に個人拠点（%s）を移管します。元に戻せません。実行：/hideout share confirm",
   "message.dmzhideout.share.denied": "移管できません。有効な個人コアから8マス以内で、設置確定待ちがないことを確認してください。",
-  "message.dmzhideout.share.success": "個人拠点をチーム %s に移管しました。"
+  "message.dmzhideout.share.success": "個人拠点をチーム %s に移管しました。",
+  "gui.dmzhideout.stash.share": "共有切替",
+  "gui.dmzhideout.stash.upgrade": "容量強化",
+  "gui.dmzhideout.stash.upgrade_cost": "次の強化：鉄インゴット%s個",
+  "gui.dmzhideout.stash.upgrade_unavailable": "容量強化不可",
+  "message.dmzhideout.stash.upgraded": "スタッシュ Lv%s：%s枠。",
+  "message.dmzhideout.stash.upgrade_denied": "容量強化できません。権限・素材・レベルを確認してください。"
 }
