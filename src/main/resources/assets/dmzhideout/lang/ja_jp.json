@@ -17,5 +17,15 @@
   "message.dmzhideout.core.upgrade_cost": "拡張には鉄インゴット%s個が必要です。",
   "message.dmzhideout.core.upgrade_conflict": "他拠点との重複または設置確定待ちのため拡張できません。",
   "message.dmzhideout.core.upgraded": "コア Lv%s に拡張：半径%sマス（上下%sマス）。",
-  "message.dmzhideout.core.upgrade_hint": "鉄インゴットを持って右クリック：%s個、次の半径%sマス（上下%sマス）。"
+  "message.dmzhideout.core.upgrade_hint": "鉄インゴットを持って右クリック：%s個、次の半径%sマス（上下%sマス）。",
+  "message.dmzhideout.status.no_home": "現在の所属先に有効な拠点はありません。",
+  "message.dmzhideout.status.home": "本拠地：%s %s / Lv%s / 半径%s、上下%s。",
+  "message.dmzhideout.status.personal": "個人拠点：%s %s / Lv%s / 半径%s、上下%s。",
+  "message.dmzhideout.status.wilderness": "現在地：通常区域。",
+  "message.dmzhideout.status.friendly": "現在地：自分・所属チームのセーフゾーン。",
+  "message.dmzhideout.status.foreign": "現在地：他の所有者のセーフゾーン。",
+  "message.dmzhideout.share.unavailable": "共有には個人拠点と、拠点未登録の所属チームが必要です。",
+  "message.dmzhideout.share.preview": "チーム %s に個人拠点（%s）を移管します。元に戻せません。実行：/hideout share confirm",
+  "message.dmzhideout.share.denied": "移管できません。有効な個人コアから8マス以内で、設置確定待ちがないことを確認してください。",
+  "message.dmzhideout.share.success": "個人拠点をチーム %s に移管しました。"
 }

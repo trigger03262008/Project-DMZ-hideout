@@ -1,3 +1,7 @@
+# Hideout v0.5.4 — team ownership
+
+Joining a scoreboard team no longer revokes access to your existing personal claim. Use `/hideout status` to inspect both claims. To voluntarily transfer a personal core to your current team, stand within eight blocks of it and use `/hideout share`, then `/hideout share confirm`. The team must have no active core. This is one-way and preserves the core's tier and radius; stash sharing remains independent. See [acceptance notes](docs/HIDEOUT-v0.5.4.md).
+
 # Hideout v0.5.3 — core expansion
 
 Active cores have persisted per-claim dimensions and five tiers. Inspect with empty main hand; right-click the owned core with iron ingots (not sneaking) to upgrade using the player's main inventory. Provisional configurable base cost 32 × current tier, +4 horizontal/+2 vertical per level; creative bypasses cost. See [acceptance notes](docs/DMZ-HID-0001-v0.5.3.md).

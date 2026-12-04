@@ -46,8 +46,38 @@ public final class SafeZoneSavedData extends SavedData {
 
     /** The scoreboard team is our temporary party provider; solo uses the UUID. */
     public static String ownerKey(ServerPlayer player) {
-        return player.getTeam() == null ? "player:" + player.getUUID()
+        return player.getTeam() == null ? personalKey(player)
                 : "team:" + player.getTeam().getName();
+    }
+
+    public static String personalKey(ServerPlayer player) {
+        return CoreOwnership.personalKey(player.getUUID());
+    }
+
+    public Zone personalCore(ServerPlayer player) {
+        return zones.get(personalKey(player));
+    }
+
+    /** Transfer the exact personal claim to the current team, without touching its size. */
+    public boolean sharePersonalCore(ServerPlayer player, Zone expected) {
+        String personal = personalKey(player), team = ownerKey(player);
+        Zone current = zones.get(personal);
+        if (current == null || !current.equals(expected)
+                || !CoreOwnership.canShare(personal, team, current.ownerKey(),
+                        zones.containsKey(team), SafeZoneEvents.hasPendingOwner(player.serverLevel(), personal)
+                        || SafeZoneEvents.hasPendingOwner(player.serverLevel(), team))) return false;
+        if (!current.dimension().equals(player.serverLevel().dimension().location().toString())
+                || !player.serverLevel().hasChunkAt(current.center())
+                || !player.serverLevel().getBlockState(current.center())
+                    .is(dev.dmzhideout.block.HideoutBlocks.HIDEOUT_CORE.get())
+                || player.isSpectator()
+                || player.distanceToSqr(current.center().getX()+0.5,
+                    current.center().getY()+0.5, current.center().getZ()+0.5) > 64) return false;
+        // Preserve coordinates, tier, dimensions and all independent facility NBT.
+        zones.remove(personal);
+        zones.put(team, new Zone(team, current.dimension(), current.center(), current.size()));
+        setDirty();
+        return true;
     }
 
     public static SafeZoneSavedData load(CompoundTag root) {
@@ -163,7 +193,7 @@ public final class SafeZoneSavedData extends SavedData {
     }
 
     public boolean isOwner(ServerPlayer player, Zone zone) {
-        return zone != null && Objects.equals(zone.ownerKey(), ownerKey(player));
+        return zone != null && CoreOwnership.owns(personalKey(player), ownerKey(player), zone.ownerKey());
     }
 
     public Zone activeCore(ServerPlayer player) {
