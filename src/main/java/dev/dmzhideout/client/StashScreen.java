@@ -21,7 +21,7 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
             GRAY=0xFFA0B1A9, BG=0xFF192622;
     private static final String[] CATEGORIES={"ALL","BLOCK","FOOD","GEAR","MED"};
     private EditBox search;
-    private Button filterButton, shareButton, upgradeButton;
+    private Button filterButton, shareButton, upgradeButton, compactButton, depositButton;
     private boolean scrollDrag;
     private int rigChoice;
     private int layoutSelection=-1;
@@ -70,6 +70,16 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
         upgradeButton=addRenderableWidget(Button.builder(Component.translatable("gui.dmzhideout.stash.upgrade"),
                 b->stashRequest(Action.STASH_UPGRADE))
                 .bounds(leftPos+85,topPos+242,72,22).build());
+        compactButton=addRenderableWidget(Button.builder(Component.translatable("gui.dmzhideout.stash.compact"),
+                b->stashRequest(Action.STASH_COMPACT))
+                .bounds(leftPos+187,topPos+256,78,18)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("gui.dmzhideout.stash.compact_hint"))).build());
+        depositButton=addRenderableWidget(Button.builder(Component.translatable("gui.dmzhideout.stash.deposit"),
+                b->stashRequest(Action.STASH_DEPOSIT))
+                .bounds(leftPos+269,topPos+256,78,18)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("gui.dmzhideout.stash.deposit_hint"))).build());
     }
 
     @Override protected void renderBg(GuiGraphics g,float dt,int mx,int my){
@@ -267,6 +277,9 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
                 CATEGORIES[Math.min(CATEGORIES.length-1,Math.max(0,menu.filterIndex()))]));
         if(shareButton!=null)shareButton.active=menu.owner();
         if(upgradeButton!=null)upgradeButton.active=menu.canUpgrade();
+        boolean ready=menu.viewEpoch()!=0&&acknowledgedView==menu.viewEpoch()&&menu.getCarried().isEmpty();
+        if(compactButton!=null)compactButton.active=ready&&menu.owner();
+        if(depositButton!=null)depositButton.active=ready;
         renderBackground(g);
         super.render(g,mx,my,partial);
         renderTooltip(g,mx,my);

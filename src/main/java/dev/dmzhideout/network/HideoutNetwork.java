@@ -28,7 +28,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** Client sends intentions; server verifies open menu, proximity, block and owner. */
 public final class HideoutNetwork {
     // Stash container data layout changed; require matched client/server.
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(DMZHideout.MOD_ID, "facilities"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -38,7 +38,7 @@ public final class HideoutNetwork {
         STASH_TOGGLE, STASH_UPGRADE,
         MED_HEAL, MED_CRAFT, TRADE_QUERY, TRADE_NEXT, TRADE_PREV, TRADE_BUY, TRADE_SELL,
         TRADE_SELECT_TRADER, TRADE_SCROLL, TRADE_SCROLL_TO,
-        TRADE_BASKET_ADD, TRADE_BASKET_REMOVE, TRADE_BATCH_SELL, STASH_VIEW_ACK
+        TRADE_BASKET_ADD, TRADE_BASKET_REMOVE, TRADE_BATCH_SELL, STASH_VIEW_ACK, STASH_COMPACT, STASH_DEPOSIT
     }
 
     private HideoutNetwork() { }
@@ -144,6 +144,19 @@ public final class HideoutNetwork {
                     }catch(NumberFormatException invalid){return;}
                     switch (req.action) {
                         case STASH_VIEW_ACK -> menu.acknowledgeView(epoch);
+                        case STASH_COMPACT -> {
+                            int freed=menu.compact(player,epoch);
+                            player.displayClientMessage(freed<0?
+                                    Component.translatable("message.dmzhideout.stash.bulk_denied"):
+                                    Component.translatable("message.dmzhideout.stash.compacted",freed),true);
+                        }
+                        case STASH_DEPOSIT -> {
+                            int moved=menu.bulkDeposit(player,epoch);
+                            player.displayClientMessage(moved==-2?
+                                    Component.translatable("message.dmzhideout.stash.bulk_compat"):
+                                    moved<0?Component.translatable("message.dmzhideout.stash.bulk_denied"):
+                                    Component.translatable("message.dmzhideout.stash.deposited",moved),true);
+                        }
                         case STASH_QUERY -> menu.search(req.a);
                         case STASH_NEXT -> menu.scroll(6);
                         case STASH_PREV -> menu.scroll(-6);

@@ -198,6 +198,33 @@ public final class StashMenu extends AbstractContainerMenu {
         super.clicked(slotId,button,type,player);
     }
 
+    /** Deposit only the native 27 main inventory slots through the existing transfer path. */
+    public int bulkDeposit(ServerPlayer player,int epoch){
+        if(!acceptsView(epoch)||!getCarried().isEmpty())return -1;
+        if(!dev.dmzhideout.compat.StashInventoryCompat.available())return -2;
+        int moved=0;
+        for(int i=VISIBLE;i<VISIBLE+27;i++){
+            Slot slot=slots.get(i);
+            int before=slot.getItem().getCount();
+            if(before==0)continue;
+            quickMoveStack(player,i);
+            moved+=before-slot.getItem().getCount();
+        }
+        if(moved>0){
+            inventory.setChanged();
+            dev.dmzhideout.compat.StashInventoryCompat.sync(player);
+        }
+        rebuild();
+        return moved;
+    }
+
+    public int compact(ServerPlayer player,int epoch){
+        if(!acceptsView(epoch)||!getCarried().isEmpty()||!stash.isOwner(player))return -1;
+        int freed=stash.compact(player);
+        rebuild();
+        return freed;
+    }
+
     public boolean owner(){return info.get(OWNER)!=0;}
     public int upgradeCost(){return info.get(UPGRADE_COST);}
     public boolean canUpgrade(){return info.get(UPGRADE_ALLOWED)!=0;}
