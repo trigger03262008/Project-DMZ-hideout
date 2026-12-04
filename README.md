@@ -1,3 +1,7 @@
+# Hideout v0.6.1 — shared Stash view synchronization
+
+Each virtualized Stash rebuild publishes a view generation. Until the client acknowledges that generation, the server rejects stale container input and resynchronizes. Lock requests carry menu ID and view generation; quick-craft cannot finish across a rebuilt view. Facility protocol 4 requires matching client/server. See [acceptance notes](docs/HIDEOUT-v0.6.1.md).
+
 # Hideout v0.6.0 — Stash upgrade and lock protection
 
 Stash capacity remains 270 slots per level, up to Lv5. The server config `stash.upgradeIronCost` defaults to 16 iron per current level (0 disables upgrades). The GUI shows cost and enables upgrades only when allowed. Locked cells reject normal and automatic insertion/extraction, and server menu mutations recheck ownership, distance and block identity. Existing registry IDs and saved items are retained. Match client and server v0.6.0 (facility channel v3). See [acceptance notes](docs/HIDEOUT-v0.6.0.md).

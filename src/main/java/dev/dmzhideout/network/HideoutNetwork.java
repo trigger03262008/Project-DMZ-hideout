@@ -28,7 +28,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** Client sends intentions; server verifies open menu, proximity, block and owner. */
 public final class HideoutNetwork {
     // Stash container data layout changed; require matched client/server.
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(DMZHideout.MOD_ID, "facilities"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -38,7 +38,7 @@ public final class HideoutNetwork {
         STASH_TOGGLE, STASH_UPGRADE,
         MED_HEAL, MED_CRAFT, TRADE_QUERY, TRADE_NEXT, TRADE_PREV, TRADE_BUY, TRADE_SELL,
         TRADE_SELECT_TRADER, TRADE_SCROLL, TRADE_SCROLL_TO,
-        TRADE_BASKET_ADD, TRADE_BASKET_REMOVE, TRADE_BATCH_SELL
+        TRADE_BASKET_ADD, TRADE_BASKET_REMOVE, TRADE_BATCH_SELL, STASH_VIEW_ACK
     }
 
     private HideoutNetwork() { }
@@ -135,7 +135,15 @@ public final class HideoutNetwork {
                     StashBlockEntity stash = player.level().getBlockEntity(req.pos)
                             instanceof StashBlockEntity s ? s : null;
                     if (stash == null || !stash.canAccess(player)) return;
+                    String[] stamp=req.b.split(":",-1);
+                    if(stamp.length!=2)return;
+                    int epoch;
+                    try {
+                        if(Integer.parseInt(stamp[0])!=menu.containerId)return;
+                        epoch=Integer.parseInt(stamp[1]);
+                    }catch(NumberFormatException invalid){return;}
                     switch (req.action) {
+                        case STASH_VIEW_ACK -> menu.acknowledgeView(epoch);
                         case STASH_QUERY -> menu.search(req.a);
                         case STASH_NEXT -> menu.scroll(6);
                         case STASH_PREV -> menu.scroll(-6);
@@ -151,7 +159,7 @@ public final class HideoutNetwork {
                         case STASH_LOCK -> {
                             try {
                                 int n=Integer.parseInt(req.a);
-                                menu.toggleLock(player,n);
+                                if(menu.acceptsView(epoch))menu.toggleLock(player,n);
                             }catch(NumberFormatException ignored) { }
                         }
                         case STASH_TOGGLE -> {

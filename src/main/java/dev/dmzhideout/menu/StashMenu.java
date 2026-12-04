@@ -14,6 +14,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ArmorItem;
@@ -39,7 +40,9 @@ public final class StashMenu extends AbstractContainerMenu {
     // scroll row, max scroll, tier, shared, filter, 54 lock indicators,
     // occupied slots, capacity.
     private static final int OWNER=7+VISIBLE, UPGRADE_COST=OWNER+1, UPGRADE_ALLOWED=OWNER+2;
-    private static final int MAPPED_START=OWNER+3;
+    private static final int VIEW_LOW=OWNER+3, VIEW_HIGH=OWNER+4;
+    private static final int MAPPED_START=OWNER+5;
+    private final StashViewGate viewGate=new StashViewGate();
     private final SimpleContainerData info=new SimpleContainerData(MAPPED_START+VISIBLE);
     private int scrollRow,maxScroll,sort,filter,revision=-1;
     private String search="";
@@ -162,6 +165,39 @@ public final class StashMenu extends AbstractContainerMenu {
         info.set(UPGRADE_COST, stash.nextUpgradeCost());
         info.set(UPGRADE_ALLOWED, stash.canUpgrade(player) ? 1 : 0);
     }
+    public int viewEpoch(){return StashViewGate.combine(info.get(VIEW_LOW),info.get(VIEW_HIGH));}
+    public void acknowledgeView(int epoch){
+        if(!serverAccess())return;
+        if(revision!=stash.revision()) { rebuild(); return; }
+        viewGate.acknowledge(epoch);
+    }
+    public boolean acceptsView(int epoch){
+        if(!serverAccess())return false;
+        if(revision!=stash.revision()) { rebuild(); return false; }
+        return viewGate.accepts(epoch);
+    }
+
+    /** Vanilla packets address visible cells, not permanent storage indices.
+     * Never interpret a click until the client has received this view.
+     */
+    @Override public void clicked(int slotId,int button,ClickType type,Player player){
+        if(player instanceof ServerPlayer){
+            if(!serverAccess())return;
+            if(revision!=stash.revision()) { rebuild(); return; }
+            if(!viewGate.ready()){
+                broadcastFullState();
+                return;
+            }
+            if(type==ClickType.QUICK_CRAFT){
+                if(!viewGate.drag(button & 3)){
+                    broadcastFullState();
+                    return;
+                }
+            }else viewGate.cancelDrag();
+        }
+        super.clicked(slotId,button,type,player);
+    }
+
     public boolean owner(){return info.get(OWNER)!=0;}
     public int upgradeCost(){return info.get(UPGRADE_COST);}
     public boolean canUpgrade(){return info.get(UPGRADE_ALLOWED)!=0;}
@@ -190,7 +226,7 @@ public final class StashMenu extends AbstractContainerMenu {
     }
     public void sort(){sort=(sort+1)%3;scrollRow=0;rebuild();}
     public void filter(){filter=(filter+1)%5;scrollRow=0;rebuild();}
-    public void scroll(int delta){scrollTo(scrollRow+delta);}
+    public void scroll(int delta){scrollTo(scrollRow+Math.max(-1350,Math.min(1350,delta)));}
     public void scrollTo(int absoluteRow){
         scrollRow=Math.max(0,Math.min(maxScroll,absoluteRow));
         rebuild();
@@ -248,6 +284,9 @@ public final class StashMenu extends AbstractContainerMenu {
         info.set(6+VISIBLE,stash.capacity());
         syncUpgrade();
         revision=stash.revision();
+        int epoch=viewGate.publish();
+        info.set(VIEW_LOW,epoch & 0x7fff);
+        info.set(VIEW_HIGH,(epoch >>> 15) & 0x7fff);
         broadcastFullState();
     }
     @Override public void broadcastChanges(){
@@ -265,7 +304,7 @@ public final class StashMenu extends AbstractContainerMenu {
                         && sp.level().getBlockEntity(pos)==stash && stash.canAccess(sp));
     }
     @Override public ItemStack quickMoveStack(Player player,int index){
-        if(!serverAccess()||index<0||index>=slots.size())return ItemStack.EMPTY;
+        if(!serverAccess()||!viewGate.ready()||index<0||index>=slots.size())return ItemStack.EMPTY;
         Slot source=slots.get(index);
         if(!source.hasItem()||!source.mayPickup(player)||
                 index<VISIBLE&&!serverWritable(mapped[index]))return ItemStack.EMPTY;
