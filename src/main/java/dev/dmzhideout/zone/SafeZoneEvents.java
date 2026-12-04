@@ -49,6 +49,11 @@ public final class SafeZoneEvents {
                 pos.getX(), pos.getY(), pos.getZ(), size.horizontal(), size.vertical());
     }
 
+    public static boolean hasPendingOwner(ServerLevel level, String owner) {
+        CoreClaimQueue<Placement> queue = PENDING.get(level.getServer());
+        return queue != null && queue.hasOwner(owner);
+    }
+
     public static boolean canExpandPending(ServerLevel level, BlockPos pos, String owner, CoreExpansion size) {
         CoreClaimQueue<Placement> queue = PENDING.get(level.getServer());
         return queue == null || (!queue.hasOwner(owner) && !queue.conflicts(owner,

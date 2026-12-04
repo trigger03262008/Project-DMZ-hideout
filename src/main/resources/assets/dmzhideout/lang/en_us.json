@@ -17,5 +17,15 @@
   "message.dmzhideout.core.upgrade_cost": "Upgrade requires %s iron ingots.",
   "message.dmzhideout.core.upgrade_conflict": "Upgrade blocked by overlapping or pending claims.",
   "message.dmzhideout.core.upgraded": "Core upgraded to Lv %s: radius %s (vertical ±%s).",
-  "message.dmzhideout.core.upgrade_hint": "Right-click with iron: %s ingots; next radius %s (vertical ±%s)."
+  "message.dmzhideout.core.upgrade_hint": "Right-click with iron: %s ingots; next radius %s (vertical ±%s).",
+  "message.dmzhideout.status.no_home": "No active home for your current team/solo owner.",
+  "message.dmzhideout.status.home": "Home: %s %s / Lv %s / radius %s, vertical ±%s.",
+  "message.dmzhideout.status.personal": "Personal core: %s %s / Lv %s / radius %s, vertical ±%s.",
+  "message.dmzhideout.status.wilderness": "Location: unprotected area.",
+  "message.dmzhideout.status.friendly": "Location: friendly safe zone.",
+  "message.dmzhideout.status.foreign": "Location: foreign safe zone.",
+  "message.dmzhideout.share.unavailable": "Sharing requires a personal core and a current team with no active core.",
+  "message.dmzhideout.share.preview": "Transfer personal core at %2$s to team %1$s. Irreversible. Run /hideout share confirm to proceed.",
+  "message.dmzhideout.share.denied": "Transfer denied: stand within 8 blocks of your active personal core; no pending placements.",
+  "message.dmzhideout.share.success": "Personal core transferred to team %s."
 }

@@ -44,6 +44,17 @@ public final class CoreClaimQueueSmokeTest {
         assert !queue.conflicts("team:b", "overworld", 0,91,0,12,12);
         queue.invalidate("overworld", 0,64,0);
         assert !queue.hasOwner("team:a");
-        System.out.println("Core claim reservation, removal and late cancellation tests: OK");
+        String personal = CoreOwnership.personalKey(java.util.UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        String team = "team:a";
+        assert CoreOwnership.owns(personal, team, personal);
+        assert CoreOwnership.owns(personal, team, team);
+        assert !CoreOwnership.owns(personal, team, "team:b");
+        assert !CoreOwnership.owns(personal, personal, team);
+        assert CoreOwnership.canShare(personal, team, personal, false, false);
+        assert !CoreOwnership.canShare(personal, team, personal, true, false);
+        assert !CoreOwnership.canShare(personal, team, personal, false, true);
+        assert !CoreOwnership.canShare(personal, team, "player:other", false, false);
+        assert !CoreOwnership.canShare(personal, personal, personal, false, false);
+        System.out.println("Core claim reservation, ownership and sharing tests: OK");
     }
 }
