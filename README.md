@@ -1,3 +1,7 @@
+# Hideout v0.6.0 — Stash upgrade and lock protection
+
+Stash capacity remains 270 slots per level, up to Lv5. The server config `stash.upgradeIronCost` defaults to 16 iron per current level (0 disables upgrades). The GUI shows cost and enables upgrades only when allowed. Locked cells reject normal and automatic insertion/extraction, and server menu mutations recheck ownership, distance and block identity. Existing registry IDs and saved items are retained. Match client and server v0.6.0 (facility channel v3). See [acceptance notes](docs/HIDEOUT-v0.6.0.md).
+
 # Hideout v0.5.4 — team ownership
 
 Joining a scoreboard team no longer revokes access to your existing personal claim. Use `/hideout status` to inspect both claims. To voluntarily transfer a personal core to your current team, stand within eight blocks of it and use `/hideout share`, then `/hideout share confirm`. The team must have no active core. This is one-way and preserves the core's tier and radius; stash sharing remains independent. See [acceptance notes](docs/HIDEOUT-v0.5.4.md).

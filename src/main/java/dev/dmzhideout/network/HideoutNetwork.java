@@ -27,7 +27,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Client sends intentions; server verifies open menu, proximity, block and owner. */
 public final class HideoutNetwork {
-    private static final String VERSION = "2";
+    // Stash container data layout changed; require matched client/server.
+    private static final String VERSION = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(DMZHideout.MOD_ID, "facilities"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -160,9 +161,10 @@ public final class HideoutNetwork {
                             menu.updated();
                         }
                         case STASH_UPGRADE -> {
-                            if (!stash.upgrade(player))
-                                player.displayClientMessage(Component.literal(
-                                        "アップグレードできません（鉄インゴット不足または権限なし）"),true);
+                            boolean upgraded=stash.upgrade(player);
+                            player.displayClientMessage(upgraded?
+                                    Component.translatable("message.dmzhideout.stash.upgraded",stash.tier(),stash.capacity()):
+                                    Component.translatable("message.dmzhideout.stash.upgrade_denied"),true);
                             menu.updated();
                         }
                         default -> { }

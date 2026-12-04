@@ -12,6 +12,7 @@ public final class HideoutConfig {
     public static final ForgeConfigSpec.IntValue EXPANSION_IRON_COST;
     public static final ForgeConfigSpec.BooleanValue PREVENT_FOREIGN_INTERACTION;
     public static final ForgeConfigSpec.BooleanValue PROTECT_FROM_DAMAGE;
+    public static final ForgeConfigSpec.IntValue STASH_UPGRADE_IRON_COST;
     public static final ForgeConfigSpec.BooleanValue SHOW_BOUNDARY_PARTICLES;
     public static final ForgeConfigSpec.IntValue PARTICLE_INTERVAL_TICKS;
     public static final ForgeConfigSpec.IntValue PARTICLE_RING_POINTS;
@@ -34,6 +35,11 @@ public final class HideoutConfig {
                 .define("protectInteractions", true);
         PROTECT_FROM_DAMAGE = b.comment("Players in the core zone are immune to incoming damage")
                 .define("invulnerablePlayers", true);
+        b.pop();
+
+        b.push("stash");
+        STASH_UPGRADE_IRON_COST = b.comment("Iron ingots per current stash tier. Zero disables capacity upgrades.")
+                .defineInRange("upgradeIronCost", 16, 0, 256);
         b.pop();
 
         b.push("visualization");

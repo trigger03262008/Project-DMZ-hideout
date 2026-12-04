@@ -38,7 +38,9 @@ public final class StashMenu extends AbstractContainerMenu {
     private final int[] mapped=new int[VISIBLE];
     // scroll row, max scroll, tier, shared, filter, 54 lock indicators,
     // occupied slots, capacity.
-    private final SimpleContainerData info=new SimpleContainerData(5+VISIBLE+2);
+    private static final int OWNER=7+VISIBLE, UPGRADE_COST=OWNER+1, UPGRADE_ALLOWED=OWNER+2;
+    private static final int MAPPED_START=OWNER+3;
+    private final SimpleContainerData info=new SimpleContainerData(MAPPED_START+VISIBLE);
     private int scrollRow,maxScroll,sort,filter,revision=-1;
     private String search="";
 
@@ -68,31 +70,34 @@ public final class StashMenu extends AbstractContainerMenu {
                 if(!(StashMenu.this.inventory.player instanceof ServerPlayer))
                     return clientMirror.getStackInSlot(n);
                 int slot=index(n);
-                return slot<0||StashMenu.this.stash==null?ItemStack.EMPTY:
+                return slot<0||!serverAccess()?ItemStack.EMPTY:
                         StashMenu.this.stash.storage().getStackInSlot(slot);
             }
             public ItemStack insertItem(int n,ItemStack item,boolean simulate) {
                 if(!(StashMenu.this.inventory.player instanceof ServerPlayer)
                         ||StashMenu.this.stash==null)return item;
                 int slot=index(n);
-                return slot<0?item:StashMenu.this.stash.storage()
+                return !serverWritable(slot)?item:StashMenu.this.stash.storage()
                         .insertItem(slot,item,simulate);
             }
             public ItemStack extractItem(int n,int amount,boolean simulate) {
                 if(!(StashMenu.this.inventory.player instanceof ServerPlayer)
                         ||StashMenu.this.stash==null)return ItemStack.EMPTY;
                 int slot=index(n);
-                return slot<0||StashMenu.this.stash.isLocked(slot)?ItemStack.EMPTY:
+                return !serverWritable(slot)?ItemStack.EMPTY:
                         StashMenu.this.stash.storage().extractItem(slot,amount,simulate);
             }
             public int getSlotLimit(int n){return 64;}
-            public boolean isItemValid(int n,ItemStack item){return true;}
+            public boolean isItemValid(int n,ItemStack item){
+                return inventory.player instanceof ServerPlayer ? serverWritable(index(n)) :
+                        mappedVisible(n) && !lockedVisible(n);
+            }
             public void setStackInSlot(int n,ItemStack item){
                 if(!(StashMenu.this.inventory.player instanceof ServerPlayer))
                     clientMirror.setStackInSlot(n,item);
                 else {
                     int index=index(n);
-                    if(index>=0 && StashMenu.this.stash!=null)
+                    if(serverWritable(index))
                         StashMenu.this.stash.storage().setStackInSlot(index,item);
                 }
             }
@@ -102,9 +107,18 @@ public final class StashMenu extends AbstractContainerMenu {
             final int visible=i;
             addSlot(new SlotItemHandler(view,i,391+i%9*18,61+i/9*18) {
                 @Override public boolean mayPickup(Player player){
-                    return StashMenu.this.stash==null ||
-                            !(player instanceof ServerPlayer) ||
-                            mapped[visible]<0 || !StashMenu.this.stash.isLocked(mapped[visible]);
+                    return player instanceof ServerPlayer ? serverWritable(mapped[visible]) :
+                            mappedVisible(visible) && !lockedVisible(visible);
+                }
+                @Override public boolean mayPlace(ItemStack item) {
+                    return inventory.player instanceof ServerPlayer ? serverWritable(mapped[visible]) :
+                            mappedVisible(visible) && !lockedVisible(visible);
+                }
+                @Override public void setChanged() {
+                    super.setChanged();
+                    // Vanilla can change a stack in place without calling the handler.
+                    if (inventory.player instanceof ServerPlayer && serverWritable(mapped[visible]))
+                        StashMenu.this.stash.markStorageChanged();
                 }
             });
         }
@@ -132,6 +146,26 @@ public final class StashMenu extends AbstractContainerMenu {
         rebuild();
     }
 
+    private boolean serverAccess() {
+        return inventory.player instanceof ServerPlayer player && stillValid(player);
+    }
+    private boolean serverWritable(int index) {
+        return serverAccess() && StashRules.writable(index, stash.capacity(), stash.isLocked(index), true);
+    }
+    private boolean mappedVisible(int index) {
+        return index>=0 && index<VISIBLE && info.get(MAPPED_START+index)!=0;
+    }
+    private void syncUpgrade() {
+        if (!serverAccess()) return;
+        ServerPlayer player = (ServerPlayer) inventory.player;
+        info.set(OWNER, stash.isOwner(player) ? 1 : 0);
+        info.set(UPGRADE_COST, stash.nextUpgradeCost());
+        info.set(UPGRADE_ALLOWED, stash.canUpgrade(player) ? 1 : 0);
+    }
+    public boolean owner(){return info.get(OWNER)!=0;}
+    public int upgradeCost(){return info.get(UPGRADE_COST);}
+    public boolean canUpgrade(){return info.get(UPGRADE_ALLOWED)!=0;}
+
     public BlockPos pos(){return pos;}
     /** Current first visible row, NOT a page index. */
     public int scrollRow(){return info.get(0);}
@@ -145,7 +179,7 @@ public final class StashMenu extends AbstractContainerMenu {
         return n>=0&&n<VISIBLE&&info.get(5+n)!=0;
     }
     public void toggleLock(ServerPlayer player,int n){
-        if(stash!=null&&n>=0&&n<VISIBLE&&mapped[n]>=0){
+        if(serverAccess()&&n>=0&&n<VISIBLE&&mapped[n]>=0){
             stash.toggleLock(player,mapped[n]);
             rebuild();
         }
@@ -175,7 +209,7 @@ public final class StashMenu extends AbstractContainerMenu {
         };
     }
     private void rebuild(){
-        if(stash==null || !(inventory.player instanceof ServerPlayer))return;
+        if(!serverAccess())return;
         List<Integer> entries=new ArrayList<>();
         int used=0;
         for(int i=0;i<stash.capacity();i++){
@@ -203,6 +237,7 @@ public final class StashMenu extends AbstractContainerMenu {
             int at=ScrollMath.mappedIndex(scrollRow,i,COLUMNS,entries.size());
             mapped[i]=at>=0?entries.get(at):-1;
             info.set(5+i,mapped[i]>=0&&stash.isLocked(mapped[i])?1:0);
+            info.set(MAPPED_START+i,mapped[i]>=0?1:0);
         }
         info.set(0,scrollRow);
         info.set(1,maxScroll);
@@ -211,24 +246,29 @@ public final class StashMenu extends AbstractContainerMenu {
         info.set(4,filter);
         info.set(5+VISIBLE,used);
         info.set(6+VISIBLE,stash.capacity());
+        syncUpgrade();
         revision=stash.revision();
         broadcastFullState();
     }
     @Override public void broadcastChanges(){
-        if(stash!=null && inventory.player instanceof ServerPlayer &&
-                revision!=stash.revision())rebuild();
+        if(inventory.player instanceof ServerPlayer){
+            if(!serverAccess())return;
+            if(revision!=stash.revision())rebuild();
+            syncUpgrade();
+        }
         super.broadcastChanges();
     }
     @Override public boolean stillValid(Player player){
         return stash!=null&&!stash.isRemoved()&&
                 player.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)<=64D&&
-                (!(player instanceof ServerPlayer sp)||stash.canAccess(sp));
+                (!(player instanceof ServerPlayer sp)||!sp.isSpectator()
+                        && sp.level().getBlockEntity(pos)==stash && stash.canAccess(sp));
     }
     @Override public ItemStack quickMoveStack(Player player,int index){
-        if(stash==null||index<0||index>=slots.size())return ItemStack.EMPTY;
+        if(!serverAccess()||index<0||index>=slots.size())return ItemStack.EMPTY;
         Slot source=slots.get(index);
-        if(!source.hasItem()||index<VISIBLE&&mapped[index]>=0&&
-                stash.isLocked(mapped[index]))return ItemStack.EMPTY;
+        if(!source.hasItem()||!source.mayPickup(player)||
+                index<VISIBLE&&!serverWritable(mapped[index]))return ItemStack.EMPTY;
         ItemStack original=source.getItem().copy();
         if(index>=VISIBLE){
             ItemStack remaining=stash.insert(original,false);
@@ -236,11 +276,11 @@ public final class StashMenu extends AbstractContainerMenu {
             source.set(remaining);
             source.setChanged();
         }else{
-            ItemStack current=source.getItem();
+            ItemStack current=source.getItem().copy();
             if(!moveItemStackTo(current,VISIBLE,VISIBLE+36,true))
                 return ItemStack.EMPTY;
+            source.set(current);
             source.setChanged();
-            if(current.isEmpty())source.set(ItemStack.EMPTY);
         }
         return original;
     }
