@@ -1,3 +1,7 @@
+# Hideout v0.5.3 — core expansion
+
+Active cores have persisted per-claim dimensions and five tiers. Inspect with empty main hand; right-click the owned core with iron ingots (not sneaking) to upgrade using the player's main inventory. Provisional configurable base cost 32 × current tier, +4 horizontal/+2 vertical per level; creative bypasses cost. See [acceptance notes](docs/DMZ-HID-0001-v0.5.3.md).
+
 # Hideout v0.5.2 — core lifecycle and inspection
 
 Invalidate pending claims when their physical core is removed, preventing a replacement at the same coordinates from inheriting the old reservation. Empty main hand right-click inspects the exact core status without commands. See [acceptance notes](docs/DMZ-HID-0001-v0.5.2.md).

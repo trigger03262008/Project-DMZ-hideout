@@ -30,8 +30,8 @@ public final class HideoutCommands {
                     message += " / 現在地: " + (here == null ? "通常区域" :
                             (data.isOwner(player, here) ? "所属チームのセーフゾーン" :
                                     "他チームのセーフゾーン"));
-                    message += " / 半径 " + HideoutConfig.horizontal() +
-                            ", 上下 " + HideoutConfig.vertical();
+                    if (home != null) message += " / 拠点Lv " + home.size().tier() +
+                            " / 半径 " + home.size().horizontal() + ", 上下 " + home.size().vertical();
                     String result = message;
                     ctx.getSource().sendSuccess(() -> Component.literal(result), false);
                     return 1;

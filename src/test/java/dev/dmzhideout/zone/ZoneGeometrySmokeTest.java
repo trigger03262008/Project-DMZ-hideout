@@ -29,6 +29,21 @@ public final class ZoneGeometrySmokeTest {
                 "team:b", "overworld", 0,88,0, 12,12);
         assert !ZoneGeometry.claimConflict("team:a", "overworld", 0,64,0,
                 "team:b", "overworld", 0,89,0, 12,12);
-        System.out.println("Safe-zone geometry and claim policy tests: OK");
+        assert ZoneGeometry.overlaps(0,64,0,28,64,0,16,14,12,12);
+        assert !ZoneGeometry.overlaps(0,64,0,29,64,0,16,14,12,12);
+        assert ZoneGeometry.overlaps(0,64,0,0,90,0,16,14,12,12);
+        assert !ZoneGeometry.overlaps(0,64,0,0,91,0,16,14,12,12);
+        assert !ZoneGeometry.overlaps(0,64,0,28,64,28,16,14,12,12);
+        CoreExpansion size = new CoreExpansion(1, 12, 12);
+        assert size.cost(32) == 32;
+        for (int i = 2; i <= 5; i++) {
+            size = size.next(4,2);
+            assert size.tier() == i && size.horizontal() == 12 + 4*(i-1)
+                    && size.vertical() == 12 + 2*(i-1);
+        }
+        assert size.next(4,2) == null;
+        assert new CoreExpansion(1,127,128).next(4,2).horizontal() == 128;
+        assert new CoreExpansion(1,128,128).next(4,2) == null;
+        System.out.println("Safe-zone geometry, expansion and claim policy tests: OK");
     }
 }

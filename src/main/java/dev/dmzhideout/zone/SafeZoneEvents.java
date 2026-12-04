@@ -41,11 +41,19 @@ public final class SafeZoneEvents {
     private static final Map<MinecraftServer, CoreClaimQueue<Placement>> PENDING = new HashMap<>();
 
     private static boolean canReserve(ServerLevel level, BlockPos pos, String owner) {
-        if (!SafeZoneSavedData.of(level).canClaim(level, pos, owner)) return false;
+        SafeZoneSavedData data = SafeZoneSavedData.of(level);
+        CoreExpansion size = data.sizeFor(owner);
+        if (!data.canClaim(level, pos, owner, size)) return false;
         CoreClaimQueue<Placement> queue = PENDING.get(level.getServer());
         return queue == null || !queue.conflicts(owner, level.dimension().location().toString(),
-                pos.getX(), pos.getY(), pos.getZ(),
-                HideoutConfig.horizontal(), HideoutConfig.vertical());
+                pos.getX(), pos.getY(), pos.getZ(), size.horizontal(), size.vertical());
+    }
+
+    public static boolean canExpandPending(ServerLevel level, BlockPos pos, String owner, CoreExpansion size) {
+        CoreClaimQueue<Placement> queue = PENDING.get(level.getServer());
+        return queue == null || (!queue.hasOwner(owner) && !queue.conflicts(owner,
+                level.dimension().location().toString(), pos.getX(), pos.getY(), pos.getZ(),
+                size.horizontal(), size.vertical()));
     }
 
     /** Called only when a physical core is actually replaced on the server. */
@@ -115,10 +123,11 @@ public final class SafeZoneEvents {
                     "message.dmzhideout.core.overlap"), true);
             return;
         }
+        CoreExpansion size = SafeZoneSavedData.of(level).sizeFor(owner);
         PENDING.computeIfAbsent(level.getServer(), ignored -> new CoreClaimQueue<>())
                 .add(owner, level.dimension().location().toString(),
                         pos.getX(), pos.getY(), pos.getZ(), event::isCanceled,
-                        new Placement(level, pos, player));
+                        new Placement(level, pos, player), size.horizontal(), size.vertical());
     }
 
     @SubscribeEvent
@@ -146,7 +155,7 @@ public final class SafeZoneEvents {
             data.claim(level, pos, owner);
             placement.player().displayClientMessage(Component.translatable(
                     relocated ? "message.dmzhideout.core.relocated" : "message.dmzhideout.core.activated",
-                    HideoutConfig.horizontal(), HideoutConfig.vertical()), false);
+                    data.sizeFor(owner).horizontal(), data.sizeFor(owner).vertical()), false);
         }
     }
 

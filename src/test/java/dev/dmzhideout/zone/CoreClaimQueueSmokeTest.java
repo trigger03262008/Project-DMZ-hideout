@@ -36,6 +36,14 @@ public final class CoreClaimQueueSmokeTest {
         assert remaining.get(1).payload().equals("other_position");
         assert remaining.get(2).payload().equals("replacement");
         assert remaining.stream().noneMatch(e -> e.payload().equals("removed"));
+        queue.add("team:a", "overworld", 0, 64, 0, () -> false, "expanded", 16, 14);
+        assert queue.hasOwner("team:a");
+        assert queue.conflicts("team:b", "overworld", 28,64,0,12,12);
+        assert !queue.conflicts("team:b", "overworld", 29,64,0,12,12);
+        assert queue.conflicts("team:b", "overworld", 0,90,0,12,12);
+        assert !queue.conflicts("team:b", "overworld", 0,91,0,12,12);
+        queue.invalidate("overworld", 0,64,0);
+        assert !queue.hasOwner("team:a");
         System.out.println("Core claim reservation, removal and late cancellation tests: OK");
     }
 }

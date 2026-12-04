@@ -19,17 +19,31 @@ public final class ZoneGeometry {
                                         String proposedOwner, String proposedDimension,
                                         int bx, int by, int bz,
                                         int horizontalRadius, int verticalRadius) {
-        return !existingOwner.equals(proposedOwner) &&
-                existingDimension.equals(proposedDimension) &&
-                overlaps(ax, ay, az, bx, by, bz, horizontalRadius, verticalRadius);
+        return claimConflict(existingOwner, existingDimension, ax, ay, az, proposedOwner,
+                proposedDimension, bx, by, bz, horizontalRadius, verticalRadius,
+                horizontalRadius, verticalRadius);
+    }
+
+    public static boolean claimConflict(String existingOwner, String existingDimension,
+                                        int ax, int ay, int az,
+                                        String proposedOwner, String proposedDimension,
+                                        int bx, int by, int bz,
+                                        int ah, int av, int bh, int bv) {
+        return !existingOwner.equals(proposedOwner) && existingDimension.equals(proposedDimension)
+                && overlaps(ax, ay, az, bx, by, bz, ah, av, bh, bv);
     }
 
     public static boolean overlaps(int ax, int ay, int az, int bx, int by, int bz,
                                    int horizontalRadius, int verticalRadius) {
-        long dx = (long) ax - bx;
-        long dz = (long) az - bz;
-        long dy = (long) ay - by;
-        return Math.abs(dy) <= 2L * verticalRadius && dx * dx + dz * dz <=
-                4L * horizontalRadius * horizontalRadius;
+        return overlaps(ax, ay, az, bx, by, bz, horizontalRadius, verticalRadius,
+                horizontalRadius, verticalRadius);
+    }
+
+    public static boolean overlaps(int ax, int ay, int az, int bx, int by, int bz,
+                                   int ah, int av, int bh, int bv) {
+        long dx = (long) ax - bx, dz = (long) az - bz, dy = (long) ay - by;
+        long h = (long) ah + bh, v = (long) av + bv;
+        return Math.abs(dy) <= v && Math.abs(dx) <= h && Math.abs(dz) <= h
+                && dx * dx + dz * dz <= h * h;
     }
 }

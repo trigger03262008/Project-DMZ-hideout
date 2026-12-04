@@ -10,6 +10,12 @@
   "message.dmzhideout.core.relocated": "Hideout Core active: radius %s blocks (vertical ±%s). Previous core protection ended.",
   "message.dmzhideout.core.inactive": "Hideout Core is inactive: claim changed before activation. Recover the block and try again.",
   "message.dmzhideout.core.status_inactive": "Inactive core. No safe zone is registered at this block.",
-  "message.dmzhideout.core.status_owned": "Your active core: radius %s blocks (vertical ±%s).",
-  "message.dmzhideout.core.status_foreign": "Another owner's active core."
+  "message.dmzhideout.core.status_owned": "Your active core Lv %s: radius %s blocks (vertical ±%s).",
+  "message.dmzhideout.core.status_foreign": "Another owner's active core.",
+  "message.dmzhideout.core.upgrade_denied": "Upgrade denied: not your active core.",
+  "message.dmzhideout.core.upgrade_unavailable": "Upgrade unavailable (maximum tier or disabled).",
+  "message.dmzhideout.core.upgrade_cost": "Upgrade requires %s iron ingots.",
+  "message.dmzhideout.core.upgrade_conflict": "Upgrade blocked by overlapping or pending claims.",
+  "message.dmzhideout.core.upgraded": "Core upgraded to Lv %s: radius %s (vertical ±%s).",
+  "message.dmzhideout.core.upgrade_hint": "Right-click with iron: %s ingots; next radius %s (vertical ±%s)."
 }
