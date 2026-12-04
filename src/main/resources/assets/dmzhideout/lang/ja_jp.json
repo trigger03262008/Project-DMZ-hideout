@@ -33,5 +33,13 @@
   "gui.dmzhideout.stash.upgrade_cost": "次の強化：鉄インゴット%s個",
   "gui.dmzhideout.stash.upgrade_unavailable": "容量強化不可",
   "message.dmzhideout.stash.upgraded": "スタッシュ Lv%s：%s枠。",
-  "message.dmzhideout.stash.upgrade_denied": "容量強化できません。権限・素材・レベルを確認してください。"
+  "message.dmzhideout.stash.upgrade_denied": "容量強化できません。権限・素材・レベルを確認してください。",
+  "gui.dmzhideout.stash.compact": "整理",
+  "gui.dmzhideout.stash.deposit": "一括収納",
+  "gui.dmzhideout.stash.compact_hint": "所有者専用：ロックされていない同一スタックをまとめ、空きを詰めます。",
+  "gui.dmzhideout.stash.deposit_hint": "通常インベントリ27枠を収納。ホットバー・防具・オフハンド・ポーチは保持します。",
+  "message.dmzhideout.stash.compacted": "整理完了：%s枠を確保しました。",
+  "message.dmzhideout.stash.deposited": "%s個収納しました。入らないアイテムは手元に残ります。",
+  "message.dmzhideout.stash.bulk_denied": "操作不可：同期・カーソル・権限を確認してください。",
+  "message.dmzhideout.stash.bulk_compat": "一括収納には対応するDMZ Inventoryが必要です。"
 }

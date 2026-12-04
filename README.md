@@ -1,3 +1,7 @@
+# Hideout v0.6.2 — Stash compact and bulk deposit
+
+Owner-only Compact combines compatible unlocked stacks and packs gaps while preserving locked positions. Deposit all transfers only the 27 native main inventory slots, leaves overflow in place and synchronizes optional DMZ Inventory through its public API. Automatic insertion fills compatible stacks before empty cells. Both sides must update (facility protocol 5). See [acceptance notes](docs/HIDEOUT-v0.6.2.md).
+
 # Hideout v0.6.1 — shared Stash view synchronization
 
 Each virtualized Stash rebuild publishes a view generation. Until the client acknowledges that generation, the server rejects stale container input and resynchronizes. Lock requests carry menu ID and view generation; quick-craft cannot finish across a rebuilt view. Facility protocol 4 requires matching client/server. See [acceptance notes](docs/HIDEOUT-v0.6.1.md).

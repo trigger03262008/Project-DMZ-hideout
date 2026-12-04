@@ -2,6 +2,10 @@ package dev.dmzhideout.block;
 
 import dev.dmzhideout.menu.StashMenu;
 import dev.dmzhideout.menu.StashRules;
+import dev.dmzhideout.menu.StashPacking;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraftforge.items.ItemHandlerHelper;
 import dev.dmzhideout.config.HideoutConfig;
 import java.util.UUID;
 import java.util.Set;
@@ -141,11 +145,55 @@ public final class StashBlockEntity extends BlockEntity implements MenuProvider 
         ItemStack remaining = original.copy();
         // Each slot is visited once. Forge simulation does not mutate that slot;
         // no serialized clone is necessary. Locked slots are read-only.
-        for (int i = 0; i < capacity() && !remaining.isEmpty(); i++) {
-            if (!StashRules.writable(i, capacity(), isLocked(i), true)) continue;
-            remaining = storage.insertItem(i, remaining, simulate);
+        // Fill compatible existing stacks before using empty cells.
+        // Both passes are disjoint; simulation visits the same targets as commit.
+        for (int pass=0;pass<2 && !remaining.isEmpty();pass++) {
+            for (int i=0;i<capacity() && !remaining.isEmpty();i++) {
+                if (!StashRules.writable(i,capacity(),isLocked(i),true)) continue;
+                boolean empty=storage.getStackInSlot(i).isEmpty();
+                if (empty != (pass==1)) continue;
+                remaining=storage.insertItem(i,remaining,simulate);
+            }
         }
         return remaining;
+    }
+
+    /** Owner-only physical compaction; build the entire plan before committing. */
+    public int compact(ServerPlayer player) {
+        if(!isOwner(player)||player.isSpectator()||isRemoved())return -1;
+        List<ItemStack> before=new ArrayList<>(capacity());
+        for(int i=0;i<capacity();i++)before.add(storage.getStackInSlot(i).copy());
+        var plan=StashPacking.compact(before,this::isLocked,new StashPacking.Ops<ItemStack>(){
+            public boolean empty(ItemStack s){return s.isEmpty();}
+            public int count(ItemStack s){return s.getCount();}
+            public int limit(ItemStack s){return Math.min(64,s.getMaxStackSize());}
+            public boolean compatible(ItemStack a,ItemStack b){
+                return ItemHandlerHelper.canItemStacksStack(a,b) && identity(a).equals(identity(b));
+            }
+            private CompoundTag identity(ItemStack s){
+                CompoundTag nbt=s.save(new CompoundTag());
+                nbt.remove("Count");
+                return nbt;
+            }
+            public ItemStack withCount(ItemStack s,int n){
+                ItemStack copy=s.copy();copy.setCount(n);return copy;
+            }
+            public ItemStack emptyStack(){return ItemStack.EMPTY;}
+        });
+        int oldUsed=0,newUsed=0;
+        for(int i=0;i<capacity();i++){
+            if(!before.get(i).isEmpty())oldUsed++;
+            if(!plan.get(i).isEmpty())newUsed++;
+            if(!isLocked(i)&&!sameStoredStack(before.get(i),plan.get(i)))
+                storage.setStackInSlot(i,plan.get(i).copy());
+        }
+        return oldUsed-newUsed;
+    }
+
+    private static boolean sameStoredStack(ItemStack a,ItemStack b){
+        if(a.isEmpty()&&b.isEmpty())return true;
+        return a.getCount()==b.getCount() && ItemHandlerHelper.canItemStacksStack(a,b)
+                && a.save(new CompoundTag()).equals(b.save(new CompoundTag()));
     }
 
     public int countMatching(Predicate<ItemStack> matcher) {

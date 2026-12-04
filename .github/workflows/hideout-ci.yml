@@ -25,6 +25,8 @@ jobs:
           javac --release 17 -d build/scroll-tests \
             src/main/java/dev/dmzhideout/menu/StashViewGate.java \
             src/test/java/dev/dmzhideout/menu/StashViewGateSmokeTest.java \
+            src/main/java/dev/dmzhideout/menu/StashPacking.java \
+            src/test/java/dev/dmzhideout/menu/StashPackingSmokeTest.java \
             src/main/java/dev/dmzhideout/menu/StashRules.java \
             src/test/java/dev/dmzhideout/menu/StashRulesSmokeTest.java \
             src/main/java/dev/dmzhideout/menu/ScrollMath.java \
@@ -32,6 +34,7 @@ jobs:
             src/test/java/dev/dmzhideout/menu/ScrollMathSmokeTest.java \
             src/test/java/dev/dmzhideout/client/TradeGridHitTestSmokeTest.java
           java -ea -cp build/scroll-tests dev.dmzhideout.menu.StashViewGateSmokeTest
+          java -ea -cp build/scroll-tests dev.dmzhideout.menu.StashPackingSmokeTest
           java -ea -cp build/scroll-tests dev.dmzhideout.menu.StashRulesSmokeTest
           java -ea -cp build/scroll-tests dev.dmzhideout.menu.ScrollMathSmokeTest
           java -ea -cp build/scroll-tests dev.dmzhideout.client.TradeGridHitTestSmokeTest
@@ -63,12 +66,12 @@ jobs:
       - name: Verify optional real rig actions in the Stash screen
         run: |
           set -euo pipefail
-          JAR=build/libs/project-dmz-hideout-0.6.1.jar
+          JAR=build/libs/project-dmz-hideout-0.6.2.jar
           jar tf "$JAR" | grep -Fx 'dev/dmzhideout/client/HideoutRigBridge.class'
           grep -Fq 'HideoutRigBridge.equipCell' src/main/java/dev/dmzhideout/client/StashScreen.java
           grep -Fq 'HideoutRigBridge.swap' src/main/java/dev/dmzhideout/client/StashScreen.java
       - uses: actions/upload-artifact@v4
         with:
-          name: project-dmz-hideout-0.6.1
+          name: project-dmz-hideout-0.6.2
           path: build/libs/*.jar
           if-no-files-found: error

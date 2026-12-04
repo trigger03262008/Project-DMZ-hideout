@@ -33,5 +33,13 @@
   "gui.dmzhideout.stash.upgrade_cost": "Next: %s iron ingots",
   "gui.dmzhideout.stash.upgrade_unavailable": "Upgrade unavailable",
   "message.dmzhideout.stash.upgraded": "Stash Lv %s: %s slots.",
-  "message.dmzhideout.stash.upgrade_denied": "Upgrade unavailable: check ownership, materials and tier."
+  "message.dmzhideout.stash.upgrade_denied": "Upgrade unavailable: check ownership, materials and tier.",
+  "gui.dmzhideout.stash.compact": "Compact",
+  "gui.dmzhideout.stash.deposit": "Deposit all",
+  "gui.dmzhideout.stash.compact_hint": "Owner only: combine compatible unlocked stacks and fill gaps.",
+  "gui.dmzhideout.stash.deposit_hint": "Deposit the 27 main inventory slots. Hotbar, armor, offhand and pouches stay.",
+  "message.dmzhideout.stash.compacted": "Stash organized: %s slots freed.",
+  "message.dmzhideout.stash.deposited": "Deposited %s items. Unaccepted items remain in your inventory.",
+  "message.dmzhideout.stash.bulk_denied": "Action denied: wait for synchronization, clear cursor and check permissions.",
+  "message.dmzhideout.stash.bulk_compat": "Bulk deposit requires a compatible DMZ Inventory version."
 }
