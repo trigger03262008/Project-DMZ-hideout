@@ -184,10 +184,16 @@ public final class StashBlockEntity extends BlockEntity implements MenuProvider 
         for(int i=0;i<capacity();i++){
             if(!before.get(i).isEmpty())oldUsed++;
             if(!plan.get(i).isEmpty())newUsed++;
-            if(!isLocked(i)&&!ItemStack.matches(before.get(i),plan.get(i)))
+            if(!isLocked(i)&&!sameStoredStack(before.get(i),plan.get(i)))
                 storage.setStackInSlot(i,plan.get(i).copy());
         }
         return oldUsed-newUsed;
+    }
+
+    private static boolean sameStoredStack(ItemStack a,ItemStack b){
+        if(a.isEmpty()&&b.isEmpty())return true;
+        return a.getCount()==b.getCount() && ItemHandlerHelper.canItemStacksStack(a,b)
+                && a.save(new CompoundTag()).equals(b.save(new CompoundTag()));
     }
 
     public int countMatching(Predicate<ItemStack> matcher) {
