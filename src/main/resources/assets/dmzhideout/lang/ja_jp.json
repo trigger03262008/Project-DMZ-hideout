@@ -65,5 +65,12 @@
   "message.dmzhideout.construction.registration_denied": "登録できません。所有権と距離を確認してください。",
   "message.dmzhideout.construction.state.unregistered": "設備状態：未登録。ハンマーを持ちスニーク右クリックで登録してください。",
   "message.dmzhideout.construction.state.pending": "設備状態：設置確定待ち",
-  "message.dmzhideout.facility.level": "設備レベル：Lv.%s / %s"
+  "message.dmzhideout.facility.level": "設備レベル：Lv.%s / %s",
+  "message.dmzhideout.upgrade.denied": "強化できません。設備の稼働状態・権限・距離を確認してください。",
+  "message.dmzhideout.upgrade.unsupported": "この設備は従来の強化方式を使用します。",
+  "message.dmzhideout.upgrade.unregistered": "先に鉄インゴットを持たず、ハンマーでスニーク右クリックして設備を登録してください。",
+  "message.dmzhideout.upgrade.maximum": "最大レベルです。",
+  "message.dmzhideout.upgrade.core": "コアLv.%s以上が必要です。",
+  "message.dmzhideout.upgrade.success": "設備をLv.%sに強化しました。",
+  "message.dmzhideout.upgrade.quote": "Lv.%sへの強化：鉄インゴット×%s、%s×%s、コアLv.%s。ハンマー＋オフハンド鉄でスニーク右クリック。"
 }

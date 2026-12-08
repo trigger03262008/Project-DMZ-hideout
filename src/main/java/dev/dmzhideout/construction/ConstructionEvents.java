@@ -57,7 +57,7 @@ public final class ConstructionEvents {
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
         if(event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof ServerPlayer player) {
-            if(player.isShiftKeyDown()) FacilityRegistration.register(level,player,event.getPos());
+            if(player.isShiftKeyDown()) FacilityUpgrades.handleSneakUse(level,player,event.getPos());
             else ConstructionHammerItem.inspectFacility(level,player,event.getPos());
         }
     }

@@ -1,7 +1,7 @@
 name: Hideout Forge CI
 on:
   push:
-    branches: [main, 'feature/hideout-v0.7.0-construction', 'feature/hideout-v0.7.1-blueprints', 'feature/hideout-v0.7.2-preview', 'feature/hideout-v0.7.3-facility-state', 'feature/hideout-v0.7.4-construction-mode', 'feature/hideout-v0.7.5-construction-hardening', 'feature/hideout-v0.8.0-facility-levels']
+    branches: [main, 'feature/hideout-v0.7.0-construction', 'feature/hideout-v0.7.1-blueprints', 'feature/hideout-v0.7.2-preview', 'feature/hideout-v0.7.3-facility-state', 'feature/hideout-v0.7.4-construction-mode', 'feature/hideout-v0.7.5-construction-hardening', 'feature/hideout-v0.8.0-facility-levels', 'feature/hideout-v0.8.1-facility-upgrades']
   pull_request:
 jobs:
   smoke:
@@ -64,6 +64,11 @@ jobs:
           mkdir -p build/level-tests
           javac --release 17 -d build/level-tests src/main/java/dev/dmzhideout/construction/FacilityLevelRules.java src/test/java/dev/dmzhideout/construction/FacilityLevelRulesSmokeTest.java
           java -ea -cp build/level-tests dev.dmzhideout.construction.FacilityLevelRulesSmokeTest
+      - name: Facility upgrade cost and payment plan
+        run: |
+          mkdir -p build/upgrade-tests
+          javac --release 17 -d build/upgrade-tests src/main/java/dev/dmzhideout/construction/FacilityLevelRules.java src/main/java/dev/dmzhideout/construction/FacilityUpgradeRules.java src/test/java/dev/dmzhideout/construction/FacilityUpgradeRulesSmokeTest.java
+          java -ea -cp build/upgrade-tests dev.dmzhideout.construction.FacilityUpgradeRulesSmokeTest
       - name: Validate construction blueprint data
         run: python3 scripts/validate_blueprints.py
       - name: Radius, collision, and boundary visualization tests
@@ -94,12 +99,12 @@ jobs:
       - name: Verify optional real rig actions in the Stash screen
         run: |
           set -euo pipefail
-          JAR=build/libs/project-dmz-hideout-0.8.0.jar
+          JAR=build/libs/project-dmz-hideout-0.8.1.jar
           jar tf "$JAR" | grep -Fx 'dev/dmzhideout/client/HideoutRigBridge.class'
           grep -Fq 'HideoutRigBridge.equipCell' src/main/java/dev/dmzhideout/client/StashScreen.java
           grep -Fq 'HideoutRigBridge.swap' src/main/java/dev/dmzhideout/client/StashScreen.java
       - uses: actions/upload-artifact@v4
         with:
-          name: project-dmz-hideout-0.8.0
+          name: project-dmz-hideout-0.8.1
           path: build/libs/*.jar
           if-no-files-found: error
