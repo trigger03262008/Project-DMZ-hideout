@@ -1,6 +1,5 @@
 package dev.dmzhideout.block;
 
-import java.lang.reflect.Method;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,18 +45,8 @@ public final class SalvageWorkbenchBlock extends Block {
                     "このワークベンチには Project DMZ: Loot が必要です"),true);
             return InteractionResult.CONSUME;
         }
-        try {
-            Class<?> api=Class.forName("dev.dmzloot.api.LootApi");
-            Method use=api.getMethod("useWorkbench",ServerPlayer.class,BlockPos.class);
-            if(!Boolean.TRUE.equals(use.invoke(null,server,pos)))
-                server.displayClientMessage(Component.literal(
-                        "ワークベンチ処理に失敗しました"),true);
-        }catch(ReflectiveOperationException|LinkageError error){
-            server.displayClientMessage(Component.literal(
-                    "Lootとの連携に失敗しました。サーバーログを確認してください"),true);
-            com.mojang.logging.LogUtils.getLogger().error(
-                    "Hideout salvage workbench could not call LootApi",error);
-        }
+        if(!dev.dmzhideout.compat.SalvageCompat.use(server,pos))
+            server.displayClientMessage(Component.translatable("message.dmzhideout.salvage.integration_failed"),true);
         return InteractionResult.CONSUME;
     }
 }

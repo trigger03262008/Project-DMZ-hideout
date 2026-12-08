@@ -90,5 +90,8 @@
   "message.dmzhideout.upgrade.stale": "Facility level changed. Review the new quote.",
   "message.dmzhideout.upgrade.open_hint": "Sneak-right-click a registered facility with hammer and no offhand iron to open upgrades.",
   "screen.dmzhideout.med.start": "START",
-  "screen.dmzhideout.med.locked": "Lv. %s req."
+  "screen.dmzhideout.med.locked": "Lv. %s req.",
+  "message.dmzhideout.trade.basket_limit": "Basket limit: %s lines. Upgrade the facility to increase capacity.",
+  "message.dmzhideout.salvage.repair_level": "Tool repair requires Salvage Workbench Lv. %s.",
+  "message.dmzhideout.salvage.integration_failed": "Loot integration or operation failed."
 }

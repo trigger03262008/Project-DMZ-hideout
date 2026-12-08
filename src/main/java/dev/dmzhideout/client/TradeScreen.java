@@ -48,6 +48,7 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 
     @Override protected void init(){
         super.init();
+        traderButtons.clear();
         addRenderableWidget(Button.builder(Component.literal("<"),
                 b->traderPage=Math.max(0,traderPage-1))
                 .bounds(leftPos+7,topPos+17,24,33).build());
@@ -243,7 +244,7 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
             label(g,quote<0?"買取条件が変わりました":
                     "受取見積: +"+String.format(Locale.ROOT,"%,d",quote)+" CASH",
                     15,206,quote<0?RED:GOLD,257);
-            label(g,"売却対象 "+menu.basketSize()+" 種類",15,222,GRAY,247);
+            label(g,"Lv."+menu.stationTier()+" | 売却 "+menu.basketSize()+"/"+menu.basketLimit()+" 種類",15,222,GRAY,247);
             label(g,"右のアイテムをクリックで追加",15,238,GRAY,253);
             label(g,"Shift:全数 / 右クリック:半数 / カゴ:除外",78,279,GRAY,194);
             // Item icons remain visible but untradeable items are dimmed.
@@ -390,7 +391,7 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
         outputTarget.setMessage(Component.literal(toStash?"受取：STASH":"受取：所持品"));
         confirmButton.setMessage(Component.literal(sellMode?"SELL / 一括売却":"BUY / 購入確定"));
         confirmButton.active=traderId!=null&&!traderId.isBlank()&&
-                (sellMode?menu.quote()>0:selectedBuy()!=null);
+                (sellMode?menu.quote()>0 && menu.basketSize()<=menu.basketLimit():menu.stationTier()>0 && selectedBuy()!=null);
         renderBackground(g);
         super.render(g,mx,my,partial);
         if(pendingStash>=0 && pendingStash<TradeMenu.STASH_VISIBLE)

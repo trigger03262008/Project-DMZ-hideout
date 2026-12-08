@@ -90,5 +90,8 @@
   "message.dmzhideout.upgrade.stale": "設備レベルが変わりました。再確認してください。",
   "message.dmzhideout.upgrade.open_hint": "登録済み設備は鉄を持たずにハンマーでShift＋右クリックすると強化画面を開きます。",
   "screen.dmzhideout.med.start": "製造",
-  "screen.dmzhideout.med.locked": "Lv.%s 必要"
+  "screen.dmzhideout.med.locked": "Lv.%s 必要",
+  "message.dmzhideout.trade.basket_limit": "一括売却は最大%s品目。設備を強化すると上限が増えます。",
+  "message.dmzhideout.salvage.repair_level": "この工具の修理には解体ワークベンチLv.%sが必要です。",
+  "message.dmzhideout.salvage.integration_failed": "Lootとの連携または処理に失敗しました。"
 }

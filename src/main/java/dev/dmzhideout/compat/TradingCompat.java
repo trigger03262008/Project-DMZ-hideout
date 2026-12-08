@@ -9,6 +9,11 @@ import net.minecraftforge.fml.ModList;
 /** Server passes confirmed intent; Traders validates and settles the trade. */
 public final class TradingCompat {
     private TradingCompat() { }
+    private static boolean validCenter(ServerPlayer player,BlockPos center) {
+        return player!=null && center!=null && player.serverLevel().hasChunkAt(center)
+                && player.distanceToSqr(center.getX()+.5,center.getY()+.5,center.getZ()+.5)<=64
+                && player.serverLevel().getBlockState(center).is(dev.dmzhideout.block.HideoutBlocks.TRADING_CENTER.get());
+    }
     public static boolean traderExists(String traderId) {
         if(!ModList.get().isLoaded("dmztraders"))return false;
         try {
@@ -36,7 +41,9 @@ public final class TradingCompat {
     }
     private static long invokeBasket(String method,ServerPlayer player,
                                     BlockPos center,String traderId,JsonArray basket) {
-        if(!dev.dmzhideout.construction.FacilityOperation.canOperate(player,center))return -1;
+        int tier=dev.dmzhideout.construction.FacilityLevels.operationalTier(player,center);
+        if(basket==null || !dev.dmzhideout.construction.FacilityServiceLevels.allowsBasket(tier,basket.size()))return -1;
+        if(!validCenter(player,center))return -1;
         if(!ModList.get().isLoaded("dmztraders"))return -1;
         try {
             Object value=Class.forName("dev.dmztraders.api.TradersApi")
@@ -50,7 +57,8 @@ public final class TradingCompat {
     public static boolean trade(ServerPlayer player, BlockPos center,
                                 String traderId, String offerId, boolean buy,
                                 boolean payFromStash, boolean receiveToStash) {
-        if(!dev.dmzhideout.construction.FacilityOperation.canOperate(player,center))return false;
+        if(!validCenter(player,center)
+                || dev.dmzhideout.construction.FacilityLevels.operationalTier(player,center)<1)return false;
         if (!ModList.get().isLoaded("dmztraders")) return false;
         try {
             return Boolean.TRUE.equals(
