@@ -58,5 +58,10 @@
   "message.dmzhideout.construction.state.legacy": "設備状態：従来設置（建設管理対象外）",
   "message.dmzhideout.construction.state.active": "設備状態：稼働可能",
   "message.dmzhideout.construction.state.offline": "設備状態：稼働停止",
-  "message.dmzhideout.construction.state.unloaded": "設備状態：必要チャンク未ロード"
+  "message.dmzhideout.construction.state.unloaded": "設備状態：必要チャンク未ロード",
+  "message.dmzhideout.construction.hammer_required": "建設ハンマーをオフハンドに持ち、基礎を完成させて設備を設置してください。",
+  "message.dmzhideout.construction.registered": "設備を建設管理に登録しました。",
+  "message.dmzhideout.construction.already_registered": "この設備は登録済みです。",
+  "message.dmzhideout.construction.registration_denied": "登録できません。所有権と距離を確認してください。",
+  "message.dmzhideout.construction.state.unregistered": "設備状態：未登録。ハンマーを持ちスニーク右クリックで登録してください。"
 }

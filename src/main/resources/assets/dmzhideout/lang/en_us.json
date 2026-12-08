@@ -58,5 +58,10 @@
   "message.dmzhideout.construction.state.legacy": "Facility: legacy placement (not enrolled)",
   "message.dmzhideout.construction.state.active": "Facility: operational",
   "message.dmzhideout.construction.state.offline": "Facility: offline",
-  "message.dmzhideout.construction.state.unloaded": "Facility: required chunks not loaded"
+  "message.dmzhideout.construction.state.unloaded": "Facility: required chunks not loaded",
+  "message.dmzhideout.construction.hammer_required": "Hold a construction hammer in the offhand and place on a valid foundation.",
+  "message.dmzhideout.construction.registered": "Facility registered.",
+  "message.dmzhideout.construction.already_registered": "Facility already registered.",
+  "message.dmzhideout.construction.registration_denied": "Registration denied: check ownership and distance.",
+  "message.dmzhideout.construction.state.unregistered": "Facility: unregistered. Sneak-right-click with a hammer to register."
 }

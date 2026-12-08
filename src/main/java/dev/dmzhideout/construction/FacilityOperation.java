@@ -16,7 +16,8 @@ public final class FacilityOperation {
         if(!ConstructionCheck.isFacility(state)) return FacilityLifecycle.Status.OFFLINE;
         var id=ForgeRegistries.BLOCKS.getKey(state.getBlock());
         boolean enrolled=FacilityConstructionData.of(level).matches(pos,id);
-        if(!enrolled) return FacilityLifecycle.Status.LEGACY;
+        if(!enrolled) return FacilityLifecycle.status(true,false,false,
+                dev.dmzhideout.config.HideoutConfig.REQUIRE_REGISTERED_OPERATION.get());
         if(player==null || player.serverLevel()!=level || player.isSpectator())
             return FacilityLifecycle.Status.OFFLINE;
         var result=ConstructionCheck.inspect(level,player,pos,state.getBlock());

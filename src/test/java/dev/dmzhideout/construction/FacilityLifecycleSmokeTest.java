@@ -9,6 +9,10 @@ public final class FacilityLifecycleSmokeTest {
         assert broken==FacilityLifecycle.Status.OFFLINE && !FacilityLifecycle.allowsOperation(broken);
         assert !FacilityLifecycle.allowsOperation(FacilityLifecycle.status(false,true,true));
         assert FacilityLifecycle.allowsOperation(FacilityLifecycle.status(true,true,true));
+        assert FacilityLifecycle.status(true,false,false,true)==FacilityLifecycle.Status.UNREGISTERED;
+        assert !FacilityLifecycle.allowsOperation(FacilityLifecycle.status(true,false,true,true));
+        assert FacilityLifecycle.allowsOperation(FacilityLifecycle.status(true,true,true,true));
+        assert !FacilityLifecycle.allowsOperation(FacilityLifecycle.status(true,true,false,true));
         System.out.println("Facility lifecycle policy: OK");
     }
 }

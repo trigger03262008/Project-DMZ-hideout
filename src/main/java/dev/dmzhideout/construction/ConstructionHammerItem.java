@@ -24,8 +24,8 @@ public final class ConstructionHammerItem extends Item {
         var clicked = context.getClickedPos();
         var clickedState = level.getBlockState(clicked);
         if (ConstructionCheck.isFacility(clickedState)) {
-            report(player, level, clicked, clickedState.getBlock(), true);
-            FacilityOperation.report(player,clicked);
+            if (player.isShiftKeyDown()) FacilityRegistration.register(level,player,clicked);
+            else inspectFacility(level,player,clicked);
         } else if (player.getOffhandItem().getItem() instanceof BlockItem item
                 && ConstructionCheck.isFacility(item.getBlock().defaultBlockState())) {
             report(player, level, clicked.above(), item.getBlock(), true);
@@ -37,6 +37,14 @@ public final class ConstructionHammerItem extends Item {
         }
         return InteractionResult.CONSUME;
     }
+    static void inspectFacility(ServerLevel level,ServerPlayer player,net.minecraft.core.BlockPos pos) {
+        if(!level.hasChunkAt(pos) || player.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)>64) return;
+        var state=level.getBlockState(pos);
+        if(!ConstructionCheck.isFacility(state)) return;
+        report(player,level,pos,state.getBlock(),true);
+        FacilityOperation.report(player,pos);
+    }
+
     private static void report(ServerPlayer player, ServerLevel level, net.minecraft.core.BlockPos target,
                                Block facility, boolean actionbar) {
         var result = ConstructionCheck.inspect(level,player,target,facility);

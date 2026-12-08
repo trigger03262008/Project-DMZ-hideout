@@ -12,6 +12,11 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import dev.dmzhideout.DMZHideout;
+import dev.dmzhideout.config.HideoutConfig;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import dev.dmzhideout.block.HideoutBlocks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -28,12 +33,32 @@ public final class ConstructionEvents {
     private record Pending(ServerLevel level, BlockPos pos, Block block, BlockEvent.EntityPlaceEvent event) {}
     private static final Map<MinecraftServer,List<Pending>> PENDING=new HashMap<>();
 
+    private static ConstructionMode.Decision decision(BlockEvent.EntityPlaceEvent event) {
+        boolean real=event.getEntity() instanceof ServerPlayer p && !(p instanceof FakePlayer);
+        boolean hammer=real && ((ServerPlayer)event.getEntity()).getOffhandItem()
+                .is(HideoutBlocks.CONSTRUCTION_HAMMER.get());
+        return ConstructionMode.placement(HideoutConfig.REQUIRE_CONSTRUCTION_PLACEMENT.get(),real,hammer);
+    }
+
+    @SubscribeEvent(priority=EventPriority.HIGH)
+    public static void hammerInteraction(PlayerInteractEvent.RightClickBlock event) {
+        if(event.getHand()!=InteractionHand.MAIN_HAND
+                || !event.getItemStack().is(HideoutBlocks.CONSTRUCTION_HAMMER.get())
+                || !ConstructionCheck.isFacility(event.getLevel().getBlockState(event.getPos()))) return;
+        // Handle before facility GUI consumes the click. Existing protection runs at HIGHEST.
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+        if(event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof ServerPlayer player) {
+            if(player.isShiftKeyDown()) FacilityRegistration.register(level,player,event.getPos());
+            else ConstructionHammerItem.inspectFacility(level,player,event.getPos());
+        }
+    }
+
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void queueAccepted(BlockEvent.EntityPlaceEvent event) {
         if(event.isCanceled() || !(event.getLevel() instanceof ServerLevel level)
-                || !(event.getEntity() instanceof ServerPlayer player)
-                || !player.getOffhandItem().is(HideoutBlocks.CONSTRUCTION_HAMMER.get())
-                || !ConstructionCheck.isFacility(event.getPlacedBlock())) return;
+                || !ConstructionCheck.isFacility(event.getPlacedBlock())
+                || decision(event)!=ConstructionMode.Decision.VALIDATE) return;
         PENDING.computeIfAbsent(level.getServer(),ignored->new ArrayList<>())
                 .add(new Pending(level,event.getPos().immutable(),event.getPlacedBlock().getBlock(),event));
     }
@@ -63,9 +88,16 @@ public final class ConstructionEvents {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)
-                || !(event.getEntity() instanceof ServerPlayer player)
-                || !player.getOffhandItem().is(HideoutBlocks.CONSTRUCTION_HAMMER.get())
                 || !ConstructionCheck.isFacility(event.getPlacedBlock())) return;
+        var mode=decision(event);
+        if(mode==ConstructionMode.Decision.LEGACY) return;
+        if(mode==ConstructionMode.Decision.DENY) {
+            event.setCanceled(true);
+            if(event.getEntity() instanceof ServerPlayer player)
+                player.displayClientMessage(Component.translatable("message.dmzhideout.construction.hammer_required"),true);
+            return;
+        }
+        ServerPlayer player=(ServerPlayer)event.getEntity();
         var result = ConstructionCheck.inspect(level, player, event.getPos(), event.getPlacedBlock().getBlock());
         if (result == ConstructionCheck.Result.FORMED) return;
         // Forge rolls back the normal placement snapshot and restores its item.

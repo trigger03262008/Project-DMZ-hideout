@@ -5,6 +5,8 @@ import net.minecraftforge.common.ForgeConfigSpec;
 /** A core's zone is a horizontal cylinder with finite vertical extent. */
 public final class HideoutConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.BooleanValue REQUIRE_CONSTRUCTION_PLACEMENT;
+    public static final ForgeConfigSpec.BooleanValue REQUIRE_REGISTERED_OPERATION;
     public static final ForgeConfigSpec.IntValue HORIZONTAL_RADIUS;
     public static final ForgeConfigSpec.IntValue VERTICAL_RADIUS;
     public static final ForgeConfigSpec.IntValue EXPANSION_HORIZONTAL_STEP;
@@ -40,6 +42,17 @@ public final class HideoutConfig {
         b.push("stash");
         STASH_UPGRADE_IRON_COST = b.comment("Iron ingots per current stash tier. Zero disables capacity upgrades.")
                 .defineInRange("upgradeIronCost", 16, 0, 256);
+        b.pop();
+
+        b.push("construction");
+        REQUIRE_CONSTRUCTION_PLACEMENT = b.comment(
+                "Require the construction hammer and a valid blueprint for new facility placement.",
+                "Existing facilities are not converted automatically. Commands and external world editors may bypass placement events.")
+                .define("requireConstructionForPlacement", false);
+        REQUIRE_REGISTERED_OPERATION = b.comment(
+                "Require existing facilities to be enrolled before use or linked Stash access.",
+                "Direct Stash access remains available for recovery. Sneak-right-click with the hammer to register.")
+                .define("requireRegistrationForOperation", false);
         b.pop();
 
         b.push("visualization");
