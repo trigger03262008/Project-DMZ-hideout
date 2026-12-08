@@ -155,6 +155,17 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
                 traderId,val(offer,"id",""),fromStash,toStash);
     }
 
+    private ItemStack productPreview(JsonObject offer) {
+        if (!ModList.get().isLoaded("dmztraders")) return ItemStack.EMPTY;
+        try {
+            Object preview = Class.forName("dev.dmztraders.client.ClientTraderState")
+                    .getMethod("previewItem", JsonElement.class).invoke(null, offer.get("item"));
+            return preview instanceof ItemStack stack ? stack : ItemStack.EMPTY;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError unsupported) {
+            return ItemStack.EMPTY;
+        }
+    }
+
     private boolean isEligible(ItemStack stack) {
         if(stack.isEmpty())return false;
         // New Traders versions expose the actual adapter predicate. Older
@@ -285,12 +296,15 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
                 int y=111+i*24;
                 boolean active=val(o,"id","").equals(buyOfferId);
                 if(active)g.fill(15,y-3,270,y+18,0x504EB886);
-                label(g,val(o,"label",val(o,"id","")),18,y,WHITE,208);
+                ItemStack preview = productPreview(o);
+                if (!preview.isEmpty()) g.renderItem(preview, 18, y + 1);
+                int textX = preview.isEmpty() ? 18 : 38;
+                label(g,val(o,"label",val(o,"id","")),textX,y,WHITE,250-textX);
                 int price=o.has("price")?o.get("price").getAsInt():0;
                 JsonArray costs=list(o,"cost_items");
                 String cost=price==0?"物々交換":price+" CASH";
                 if(costs.size()>0)cost+=" + 物資"+costs.size()+"種";
-                label(g,cost,18,y+11,GOLD,220);
+                label(g,cost,textX,y+11,GOLD,250-textX);
             }
             label(g,"選択した商品を購入：",16,242,GRAY,239);
             JsonObject selected=selectedBuy();
