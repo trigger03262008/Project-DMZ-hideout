@@ -28,7 +28,7 @@ public final class SalvageWorkbenchBlock extends Block {
     @Override public void onRemove(BlockState oldState, Level level, BlockPos pos,
                                    BlockState newState, boolean moving) {
         if(!oldState.is(newState.getBlock()) && level instanceof net.minecraft.server.level.ServerLevel server)
-            dev.dmzhideout.construction.ConstructionEvents.removed(server,pos);
+            dev.dmzhideout.construction.ConstructionEvents.removed(server,pos,oldState.getBlock());
         super.onRemove(oldState,level,pos,newState,moving);
     }
 

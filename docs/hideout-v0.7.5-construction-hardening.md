@@ -1,0 +1,7 @@
+# Hideout v0.7.5 — construction hardening
+- Pending accepted facility placements cannot be used through managed-operation APIs before end-of-tick commit; normal direct Stash recovery policy is unchanged.
+- Snapshot rollback callbacks no longer delete valid enrollment. Captured removals reconcile against final loaded world state; ordinary removal clears the record and pending entries immediately. No forced chunks.
+- Reject fake, dead, spectator and cross-dimension actors at operation validation, prevent private Stash inspection through hammer, reject malformed enabled fields and core/structure void as foundation.
+- Existing SavedData schema and hammer recipe unchanged. Ignore unknown facility IDs and duplicate records on load (first valid record wins).
+- Known limits: captured removals which unload before reconciliation or replace a facility with the same block type cannot be distinguished reliably by this version; world editors bypassing Forge/block callbacks remain outside guarantees. No actual Minecraft runtime tests performed by CI.
+- Acceptance: normal and strict mode; place/cancel with another mod, rollback of prior registered facility, same-tick use, break/re-place, reconnect/restart, Stash owner vs teammate vs outsider, core move, reload invalid JSON, chunk edge and cross-dimension, direct Stash recovery, medical/trade/repair integration. Test with backups. This is the final planned v0.7 feature slice, not a declaration of runtime certification.

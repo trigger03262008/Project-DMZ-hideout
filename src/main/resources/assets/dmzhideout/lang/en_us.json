@@ -63,5 +63,6 @@
   "message.dmzhideout.construction.registered": "Facility registered.",
   "message.dmzhideout.construction.already_registered": "Facility already registered.",
   "message.dmzhideout.construction.registration_denied": "Registration denied: check ownership and distance.",
-  "message.dmzhideout.construction.state.unregistered": "Facility: unregistered. Sneak-right-click with a hammer to register."
+  "message.dmzhideout.construction.state.unregistered": "Facility: unregistered. Sneak-right-click with a hammer to register.",
+  "message.dmzhideout.construction.state.pending": "Facility: placement pending"
 }

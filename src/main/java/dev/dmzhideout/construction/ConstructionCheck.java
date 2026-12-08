@@ -34,7 +34,8 @@ public final class ConstructionCheck {
     /** Validate all reads before exposing any footprint status. */
     static Result checkAccess(ServerLevel level, ServerPlayer player, BlockPos target,
                               ConstructionBlueprints.Blueprint blueprint) {
-        if (player.isSpectator() || player instanceof net.minecraftforge.common.util.FakePlayer)
+        if (player.serverLevel()!=level || !player.isAlive() || player.isSpectator()
+                || player instanceof net.minecraftforge.common.util.FakePlayer)
             return Result.DENIED;
         if (level.isOutsideBuildHeight(target) || !level.getWorldBorder().isWithinBounds(target))
             return Result.DENIED;

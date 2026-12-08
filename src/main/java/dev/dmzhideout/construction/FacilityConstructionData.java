@@ -26,7 +26,9 @@ public final class FacilityConstructionData extends SavedData {
             CompoundTag row=(CompoundTag)entry;
             if(!row.contains("Pos",Tag.TAG_LONG) || !row.contains("Block",Tag.TAG_STRING)) continue;
             ResourceLocation block=ResourceLocation.tryParse(row.getString("Block"));
-            if(block!=null) data.built.put(BlockPos.of(row.getLong("Pos")),block);
+            if(block!=null && block.getNamespace().equals("dmzhideout")
+                    && java.util.Set.of("stash","med_station","trading_center","salvage_workbench").contains(block.getPath()))
+                data.built.putIfAbsent(BlockPos.of(row.getLong("Pos")),block);
         }
         return data;
     }

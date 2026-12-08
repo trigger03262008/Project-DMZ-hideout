@@ -43,7 +43,12 @@ public final class ConstructionBlueprints {
                     if (facility == null || !ConstructionCheck.isFacility(facility.defaultBlockState())) continue;
                     try {
                         JsonObject json = entry.getValue().getAsJsonObject();
-                        if (json.has("enabled") && !json.get("enabled").getAsBoolean()) continue;
+                        if (json.has("enabled")) {
+                            var enabled=json.get("enabled");
+                            if(!enabled.isJsonPrimitive() || !enabled.getAsJsonPrimitive().isBoolean())
+                                throw new IllegalArgumentException("enabled must be boolean");
+                            if(!enabled.getAsBoolean()) continue;
+                        }
                         int tier = json.has("minimum_core_tier") ? integer(json.get("minimum_core_tier")) : 1;
                         if (tier < 1 || tier > 5) throw new IllegalArgumentException("Invalid core tier");
                         var raw = json.getAsJsonArray("foundation");
@@ -61,7 +66,9 @@ public final class ConstructionBlueprints {
                             if (blockId == null || !ForgeRegistries.BLOCKS.containsKey(blockId))
                                 throw new IllegalArgumentException("Unknown foundation block");
                             Block block = ForgeRegistries.BLOCKS.getValue(blockId);
-                            if (block == null || block.defaultBlockState().isAir() || ConstructionCheck.isFacility(block.defaultBlockState()))
+                            if (block == null || block.defaultBlockState().isAir() || block==Blocks.STRUCTURE_VOID
+                                    || block==dev.dmzhideout.block.HideoutBlocks.HIDEOUT_CORE.get()
+                                    || ConstructionCheck.isFacility(block.defaultBlockState()))
                                 throw new IllegalArgumentException("Invalid foundation block");
                             cells.add(new Cell(offset,block));
                         }

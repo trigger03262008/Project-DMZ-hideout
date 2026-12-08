@@ -11,15 +11,20 @@ public final class FacilityOperation {
     private FacilityOperation() {}
 
     public static FacilityLifecycle.Status status(ServerLevel level,BlockPos pos,ServerPlayer player) {
+        if(player==null || player.serverLevel()!=level || player.isSpectator()
+                || player instanceof net.minecraftforge.common.util.FakePlayer || !player.isAlive())
+            return FacilityLifecycle.Status.OFFLINE;
         if(!level.hasChunkAt(pos)) return FacilityLifecycle.Status.UNLOADED;
         var state=level.getBlockState(pos);
         if(!ConstructionCheck.isFacility(state)) return FacilityLifecycle.Status.OFFLINE;
+        if(level.getBlockEntity(pos) instanceof dev.dmzhideout.block.StashBlockEntity stash
+                && !stash.canAccess(player)) return FacilityLifecycle.Status.OFFLINE;
+        if(ConstructionEvents.awaitingCommit(level,pos,state.getBlock()))
+            return FacilityLifecycle.Status.PENDING;
         var id=ForgeRegistries.BLOCKS.getKey(state.getBlock());
         boolean enrolled=FacilityConstructionData.of(level).matches(pos,id);
         if(!enrolled) return FacilityLifecycle.status(true,false,false,
                 dev.dmzhideout.config.HideoutConfig.REQUIRE_REGISTERED_OPERATION.get());
-        if(player==null || player.serverLevel()!=level || player.isSpectator())
-            return FacilityLifecycle.Status.OFFLINE;
         var result=ConstructionCheck.inspect(level,player,pos,state.getBlock());
         if(result==ConstructionCheck.Result.UNLOADED) return FacilityLifecycle.Status.UNLOADED;
         return FacilityLifecycle.status(true,true,result==ConstructionCheck.Result.FORMED);

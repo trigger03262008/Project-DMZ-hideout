@@ -32,6 +32,14 @@ public final class ConstructionEvents {
     private ConstructionEvents() {}
     private record Pending(ServerLevel level, BlockPos pos, Block block, BlockEvent.EntityPlaceEvent event) {}
     private static final Map<MinecraftServer,List<Pending>> PENDING=new HashMap<>();
+    private record Removed(ServerLevel level,BlockPos pos,Block oldBlock) {}
+    private static final Map<MinecraftServer,List<Removed>> REMOVALS=new HashMap<>();
+
+    static boolean awaitingCommit(ServerLevel level,BlockPos pos,Block block) {
+        var pending=PENDING.get(level.getServer());
+        return pending!=null && pending.stream().anyMatch(p->p.level()==level && p.pos().equals(pos)
+                && p.block()==block && !p.event().isCanceled());
+    }
 
     private static ConstructionMode.Decision decision(BlockEvent.EntityPlaceEvent event) {
         boolean real=event.getEntity() instanceof ServerPlayer p && !(p instanceof FakePlayer);
@@ -63,25 +71,43 @@ public final class ConstructionEvents {
                 .add(new Pending(level,event.getPos().immutable(),event.getPlacedBlock().getBlock(),event));
     }
 
-    public static void removed(ServerLevel level,BlockPos pos) {
-        FacilityConstructionData.of(level).remove(pos);
-        var pending=PENDING.get(level.getServer());
-        if(pending!=null) pending.removeIf(p->p.level()==level && p.pos().equals(pos));
+    public static void removed(ServerLevel level,BlockPos pos,Block oldBlock) {
+        switch(FacilityPlacementPolicy.removal(level.restoringBlockSnapshots,level.captureBlockSnapshots)) {
+            case IGNORE_RESTORE -> { return; }
+            case DEFER_CAPTURE -> {
+                REMOVALS.computeIfAbsent(level.getServer(),ignored->new ArrayList<>())
+                        .add(new Removed(level,pos.immutable(),oldBlock));
+                return;
+            }
+            case REMOVE_NOW -> {
+                FacilityConstructionData.of(level).remove(pos);
+                var pending=PENDING.get(level.getServer());
+                if(pending!=null) pending.removeIf(p->p.level()==level && p.pos().equals(pos));
+            }
+        }
     }
 
     @SubscribeEvent public static void commit(TickEvent.ServerTickEvent event) {
         if(event.phase!=TickEvent.Phase.END) return;
+        var removals=REMOVALS.remove(event.getServer());
+        if(removals!=null) for(var removed:removals) {
+            if(!removed.level().hasChunkAt(removed.pos())) continue;
+            if(FacilityPlacementPolicy.clearCapturedRecord(true,
+                    removed.level().getBlockState(removed.pos()).is(removed.oldBlock())))
+                FacilityConstructionData.of(removed.level()).remove(removed.pos());
+        }
         var entries=PENDING.remove(event.getServer());
         if(entries==null) return;
         for(var p:entries) {
-            if(p.event().isCanceled() || !p.level().hasChunkAt(p.pos())
-                    || !p.level().getBlockState(p.pos()).is(p.block())) continue;
+            if(!FacilityPlacementPolicy.commit(p.event().isCanceled(),p.level().hasChunkAt(p.pos()),
+                    p.level().hasChunkAt(p.pos()) && p.level().getBlockState(p.pos()).is(p.block()))) continue;
             FacilityConstructionData.of(p.level()).enroll(p.pos(),ForgeRegistries.BLOCKS.getKey(p.block()));
         }
     }
 
     @SubscribeEvent public static void stop(ServerStoppedEvent event) {
         PENDING.remove(event.getServer());
+        REMOVALS.remove(event.getServer());
     }
 
 

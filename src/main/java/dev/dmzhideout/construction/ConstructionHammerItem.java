@@ -41,6 +41,10 @@ public final class ConstructionHammerItem extends Item {
         if(!level.hasChunkAt(pos) || player.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)>64) return;
         var state=level.getBlockState(pos);
         if(!ConstructionCheck.isFacility(state)) return;
+        if(level.getBlockEntity(pos) instanceof dev.dmzhideout.block.StashBlockEntity stash && !stash.canAccess(player)) {
+            player.displayClientMessage(Component.translatable("message.dmzhideout.construction.denied"),true);
+            return;
+        }
         report(player,level,pos,state.getBlock(),true);
         FacilityOperation.report(player,pos);
     }

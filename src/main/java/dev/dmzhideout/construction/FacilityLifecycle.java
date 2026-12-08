@@ -2,7 +2,7 @@ package dev.dmzhideout.construction;
 
 /** Pure rules: stored marker means enrolled; current conditions decide availability. */
 public final class FacilityLifecycle {
-    public enum Status { LEGACY, ACTIVE, OFFLINE, UNLOADED, UNREGISTERED }
+    public enum Status { LEGACY, ACTIVE, OFFLINE, UNLOADED, UNREGISTERED, PENDING }
     private FacilityLifecycle() {}
 
     public static Status status(boolean loaded, boolean enrolled, boolean valid) {
