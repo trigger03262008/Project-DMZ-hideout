@@ -37,7 +37,7 @@ import org.slf4j.Logger;
 public final class MedRecipes {
     public record Ingredient(String itemId,int count) { }
     public record Recipe(String id,String label,String category,String output,int count,
-                         List<Ingredient> ingredients) { }
+                         List<Ingredient> ingredients,int minimumTier) { }
     private static final Logger LOG=LogUtils.getLogger();
     private static volatile Map<String,Recipe> RECIPES=Map.of();
     private MedRecipes() { }
@@ -63,6 +63,15 @@ public final class MedRecipes {
                         int count=json.has("count")?json.get("count").getAsInt():1;
                         if(count<1||count>item.getMaxStackSize())
                             throw new IllegalArgumentException("Invalid output count");
+                        int minimumTier=1;
+                        if(json.has("minimum_station_tier")) {
+                            JsonElement tier=json.get("minimum_station_tier");
+                            if(!tier.isJsonPrimitive() || !tier.getAsJsonPrimitive().isNumber())
+                                throw new IllegalArgumentException("Expected numeric station tier");
+                            minimumTier=tier.getAsBigDecimal().intValueExact();
+                            if(!MedRecipeLevels.valid(minimumTier))
+                                throw new IllegalArgumentException("Station tier must be 1..3");
+                        }
                         Map<String,Integer> required=new LinkedHashMap<>();
                         for(JsonElement ingredient:json.getAsJsonArray("ingredients")){
                             JsonObject it=ingredient.getAsJsonObject();
@@ -79,7 +88,7 @@ public final class MedRecipes {
                         next.put(id,new Recipe(id,
                                 json.has("label")?json.get("label").getAsString():output,
                                 json.has("category")?json.get("category").getAsString():"other",
-                                output,count,List.copyOf(ingredients)));
+                                output,count,List.copyOf(ingredients),minimumTier));
                     }catch(RuntimeException ex){
                         LOG.error("Invalid medical recipe {}: {}",entry.getKey(),ex.toString());
                     }
@@ -115,6 +124,7 @@ public final class MedRecipes {
             j.addProperty("category",r.category());
             j.addProperty("output",r.output());
             j.addProperty("count",r.count());
+            j.addProperty("minimum_station_tier",r.minimumTier());
             JsonArray required=new JsonArray();
             for(Ingredient ingredient:r.ingredients()){
                 JsonObject item=new JsonObject();
@@ -156,6 +166,7 @@ public final class MedRecipes {
             return false;
         Recipe recipe=RECIPES.get(recipeId);
         if(recipe==null)return false;
+        if(!MedRecipeLevels.permits(dev.dmzhideout.construction.FacilityLevels.operationalTier(player,center),recipe.minimumTier())) return false;
         BlockPos stash=StashApi.findAdjacent(player.serverLevel(),center,player);
         ItemStack output=new ItemStack(known(recipe.output()),recipe.count());
 

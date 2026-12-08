@@ -88,5 +88,7 @@
   "screen.dmzhideout.upgrade.core_low": "Core level too low",
   "screen.dmzhideout.upgrade.materials": "Insufficient materials",
   "message.dmzhideout.upgrade.stale": "Facility level changed. Review the new quote.",
-  "message.dmzhideout.upgrade.open_hint": "Sneak-right-click a registered facility with hammer and no offhand iron to open upgrades."
+  "message.dmzhideout.upgrade.open_hint": "Sneak-right-click a registered facility with hammer and no offhand iron to open upgrades.",
+  "screen.dmzhideout.med.start": "START",
+  "screen.dmzhideout.med.locked": "Lv. %s req."
 }

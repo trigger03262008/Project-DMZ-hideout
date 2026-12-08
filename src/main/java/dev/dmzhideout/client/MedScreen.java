@@ -49,6 +49,7 @@ public final class MedScreen extends AbstractContainerScreen<MedMenu> {
 
     @Override protected void init() {
         super.init();
+        craftButtons.clear();
         craftTab=addRenderableWidget(Button.builder(Component.literal("CRAFT / 製造"),
                 b->healing=false).bounds(leftPos+13,topPos+16,118,23).build());
         healTab=addRenderableWidget(Button.builder(Component.literal("HEAL / 治療"),
@@ -117,7 +118,14 @@ public final class MedScreen extends AbstractContainerScreen<MedMenu> {
     private int count(String id) {
         return inPlayer(id)+MedClientStock.available(id);
     }
+    private int requiredTier(JsonObject recipe) {
+        return recipe.has("minimum_station_tier") ? recipe.get("minimum_station_tier").getAsInt() : 1;
+    }
+    private boolean tierAllowed(JsonObject recipe) {
+        return dev.dmzhideout.med.MedRecipeLevels.permits(menu.stationTier(),requiredTier(recipe));
+    }
     private boolean canCraft(JsonObject recipe) {
+        if(!tierAllowed(recipe))return false;
         if(!recipe.has("ingredients"))return false;
         for(JsonElement el:recipe.getAsJsonArray("ingredients")){
             JsonObject ing=el.getAsJsonObject();
@@ -148,7 +156,7 @@ public final class MedScreen extends AbstractContainerScreen<MedMenu> {
     }
 
     @Override protected void renderLabels(GuiGraphics g,int mx,int my) {
-        label(g,"MED STATION",274,21,GREEN,111);
+        label(g,"MED Lv."+menu.stationTier(),274,21,GREEN,111);
         label(g,"CASH: "+CashDisplay.format(),392,21,GOLD,115);
         if(!healing){
             List<JsonObject> all=recipes();
@@ -173,6 +181,7 @@ public final class MedScreen extends AbstractContainerScreen<MedMenu> {
                             .append(" ").append(count(id)).append("/").append(required);
                 }
                 label(g,ingredients.toString(),44,y+15,canCraft(r)?GREEN:RED,353);
+                label(g,"Lv."+requiredTier(r),268,y+2,tierAllowed(r)?GREEN:RED,75);
                 label(g,"×"+r.get("count").getAsInt(),364,y+3,GOLD,43);
             }
             label(g,(all.isEmpty()?"製造できるレシピがありません":
@@ -224,6 +233,11 @@ public final class MedScreen extends AbstractContainerScreen<MedMenu> {
             Button button=craftButtons.get(i);
             button.visible=!healing && offset+i<list.size();
             button.active=button.visible && canCraft(list.get(offset+i));
+            if(button.visible) {
+                JsonObject recipe=list.get(offset+i);
+                button.setMessage(tierAllowed(recipe)?Component.translatable("screen.dmzhideout.med.start"):
+                        Component.translatable("screen.dmzhideout.med.locked",requiredTier(recipe)));
+            }
         }
         search.visible=!healing;
         filterButton.visible=!healing;

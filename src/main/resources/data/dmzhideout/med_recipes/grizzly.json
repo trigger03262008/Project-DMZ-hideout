@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "dmzhideout:grizzly",
+  "label": "Grizzly医療キット / Grizzly",
+  "required_mods": [
+    "dmzcore"
+  ],
+  "output": "dmzcore:grizzly",
+  "count": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 12
+    },
+    {
+      "item": "minecraft:string",
+      "count": 24
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 16
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 8
+    }
+  ],
+  "category": "HEAL",
+  "craft_time": 0,
+  "minimum_station_tier": 3
+}

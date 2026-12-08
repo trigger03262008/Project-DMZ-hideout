@@ -18,5 +18,6 @@
     }
   ],
   "category": "BLEED",
-  "craft_time": 0
+  "craft_time": 0,
+  "minimum_station_tier": 1
 }

@@ -28,7 +28,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** Client sends intentions; server verifies open menu, proximity, block and owner. */
 public final class HideoutNetwork {
     // Stash container data layout changed; require matched client/server.
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(DMZHideout.MOD_ID, "facilities"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -202,7 +202,7 @@ public final class HideoutNetwork {
                         if(!dev.dmzhideout.med.MedRecipes.craft(player,req.pos,req.a,
                                 req.inputStash,req.outputStash))
                             player.displayClientMessage(Component.literal(
-                                    "製造不可：素材・レシピ・収納先を確認してください"),true);
+                                    "製造不可：設備レベル・素材・レシピ・収納先を確認してください"),true);
                     }
                 } else if (player.containerMenu instanceof TradeMenu menu &&
                         menu.pos().equals(req.pos) && menu.stillValid(player)) {

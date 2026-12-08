@@ -88,5 +88,7 @@
   "screen.dmzhideout.upgrade.core_low": "コアレベル不足",
   "screen.dmzhideout.upgrade.materials": "素材不足",
   "message.dmzhideout.upgrade.stale": "設備レベルが変わりました。再確認してください。",
-  "message.dmzhideout.upgrade.open_hint": "登録済み設備は鉄を持たずにハンマーでShift＋右クリックすると強化画面を開きます。"
+  "message.dmzhideout.upgrade.open_hint": "登録済み設備は鉄を持たずにハンマーでShift＋右クリックすると強化画面を開きます。",
+  "screen.dmzhideout.med.start": "製造",
+  "screen.dmzhideout.med.locked": "Lv.%s 必要"
 }

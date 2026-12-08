@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "dmzhideout:esmarch",
+  "label": "エスマルヒ止血帯 / Esmarch",
+  "required_mods": [
+    "dmzcore"
+  ],
+  "output": "dmzcore:esmarch",
+  "count": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    },
+    {
+      "item": "minecraft:string",
+      "count": 3
+    }
+  ],
+  "category": "BLEED",
+  "craft_time": 0,
+  "minimum_station_tier": 1
+}

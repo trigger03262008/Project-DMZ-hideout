@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "dmzhideout:cms",
+  "label": "CMS手術キット / CMS",
+  "required_mods": [
+    "dmzcore"
+  ],
+  "output": "dmzcore:cms",
+  "count": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4
+    },
+    {
+      "item": "minecraft:string",
+      "count": 8
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 4
+    }
+  ],
+  "category": "OTHER",
+  "craft_time": 0,
+  "minimum_station_tier": 3
+}
