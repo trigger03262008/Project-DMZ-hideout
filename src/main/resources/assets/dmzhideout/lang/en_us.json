@@ -93,5 +93,8 @@
   "screen.dmzhideout.med.locked": "Lv. %s req.",
   "message.dmzhideout.trade.basket_limit": "Basket limit: %s lines. Upgrade the facility to increase capacity.",
   "message.dmzhideout.salvage.repair_level": "Tool repair requires Salvage Workbench Lv. %s.",
-  "message.dmzhideout.salvage.integration_failed": "Loot integration or operation failed."
+  "message.dmzhideout.salvage.integration_failed": "Loot integration or operation failed.",
+  "message.dmzhideout.upgrade.no_recipe": "Upgrade definition is disabled or missing.",
+  "message.dmzhideout.upgrade.data_quote": "Upgrade to Lv. %s (Core Lv. %s or higher):",
+  "screen.dmzhideout.upgrade.no_recipe": "Upgrade unavailable: no definition"
 }

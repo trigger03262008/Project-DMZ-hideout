@@ -1,0 +1,42 @@
+{
+  "enabled": true,
+  "minimum_core_tier": 3,
+  "profiles": [
+    {
+      "required_mods": [
+        "dmzloot"
+      ],
+      "materials": [
+        {
+          "item": "dmzloot:scrap_iron",
+          "count": 40
+        },
+        {
+          "item": "dmzloot:metal_gear",
+          "count": 8
+        },
+        {
+          "item": "dmzloot:ball_bearing",
+          "count": 6
+        },
+        {
+          "item": "dmzloot:welding_wire",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "required_mods": [],
+      "materials": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 32
+        },
+        {
+          "item": "minecraft:coal",
+          "count": 16
+        }
+      ]
+    }
+  ]
+}

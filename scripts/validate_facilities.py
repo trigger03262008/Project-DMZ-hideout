@@ -92,7 +92,10 @@ print("v0.4.0 healing and CASH UI contract: OK")
 # Salvage bench is native Hideout block, Loot remains optional.
 bench=read("src/main/java/dev/dmzhideout/block/SalvageWorkbenchBlock.java")
 assert "ModList.get().isLoaded(\"dmzloot\")" in bench
-assert "LootApi" in bench and "useWorkbench" in bench
+salvage=read("src/main/java/dev/dmzhideout/compat/SalvageCompat.java")
+assert "SalvageCompat.use" in bench
+assert "LootApi" in salvage and "useWorkbench" in salvage
+assert "FacilityServiceLevels.allowsRepair" in salvage
 assert "salvage_workbench" in read("src/main/java/dev/dmzhideout/block/HideoutBlocks.java")
 assert js("src/main/resources/assets/dmzhideout/blockstates/salvage_workbench.json")
 assert js("src/main/resources/data/dmzhideout/loot_tables/blocks/salvage_workbench.json")

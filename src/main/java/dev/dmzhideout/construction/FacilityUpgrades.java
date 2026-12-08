@@ -19,15 +19,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class FacilityUpgrades {
     private FacilityUpgrades() {}
 
-    public static Item secondary(String path) {
-        return switch(path) {
-            case "med_station" -> Items.COPPER_INGOT;
-            case "trading_center" -> Items.REDSTONE;
-            case "salvage_workbench" -> Items.COAL;
-            default -> null;
-        };
-    }
-
     static void handleSneakUse(ServerLevel level,ServerPlayer player,BlockPos pos) {
         // Without the explicit iron marker retain the existing registration gesture.
         if(!player.getOffhandItem().is(Items.IRON_INGOT)) {
@@ -57,27 +48,30 @@ public final class FacilityUpgrades {
         }
         int current=data.tier(pos,id);
         if(expectedTier!=0 && current!=expectedTier) { message(player,"stale"); return; }
-        var cost=FacilityUpgradeRules.cost(id.getPath(),current);
-        if(cost==null) { message(player,"maximum"); return; }
+        if(current>=FacilityLevelRules.MAX) { message(player,"maximum"); return; }
+        var definition=FacilityUpgradeDefinitions.get(id,current);
+        if(definition==null) { message(player,"no_recipe"); return; }
         var zones=SafeZoneSavedData.of(level);
         var zone=zones.at(level,pos);
-        if(!zones.isOwner(player,zone) || !FacilityLevelRules.canAdvance(current,current,current+1,zone.size().tier())) {
-            message(player,"core",current+1); return;
+        if(!zones.isOwner(player,zone) || zone.size().tier()<definition.minimumCoreTier()) {
+            message(player,"core",definition.minimumCoreTier()); return;
         }
         // Each inventory slot is represented exactly once, including the offhand marker.
         var inventory=player.getInventory();
         List<ItemStack> before=new ArrayList<>();
         inventory.items.forEach(s->before.add(s.copy()));
         before.add(player.getOffhandItem().copy());
-        Item material=secondary(id.getPath());
         boolean creative=player.getAbilities().instabuild;
-        int[] iron=FacilityUpgradeRules.plan(counts(before,Items.IRON_INGOT),creative?0:cost.iron());
-        int[] extra=FacilityUpgradeRules.plan(counts(before,material),creative?0:cost.secondary());
-        if(iron==null || extra==null) { quote(player,cost,material,current+1); return; }
+        int[] deduction=new int[before.size()];
+        for(var material:definition.materials()) {
+            int[] plan=FacilityUpgradeRules.plan(counts(before,material.item()),creative?0:material.count());
+            if(plan==null) { quote(player,definition,current+1); return; }
+            for(int i=0;i<plan.length;i++)deduction[i]+=plan[i];
+        }
         List<ItemStack> after=new ArrayList<>();
         for(int i=0;i<before.size();i++) {
             ItemStack stack=before.get(i).copy();
-            stack.shrink(iron[i]+extra[i]);
+            stack.shrink(deduction[i]);
             after.add(stack.isEmpty()?ItemStack.EMPTY:stack);
         }
         // Server thread is the transaction boundary. Roll back slots if CAS refuses.
@@ -111,16 +105,18 @@ public final class FacilityUpgrades {
         if(info==null || !info.enrolled()) return;
         var id=ForgeRegistries.BLOCKS.getKey(player.serverLevel().getBlockState(pos).getBlock());
         if(id==null) return;
-        var cost=FacilityUpgradeRules.cost(id.getPath(),info.tier());
-        if(cost!=null) {
-            quote(player,cost,secondary(id.getPath()),info.tier()+1);
+        var definition=FacilityUpgradeDefinitions.get(id,info.tier());
+        if(definition!=null) {
+            quote(player,definition,info.tier()+1);
             player.sendSystemMessage(Component.translatable("message.dmzhideout.upgrade.open_hint"));
-        }
+        } else if(info.tier()<FacilityLevelRules.MAX) message(player,"no_recipe");
     }
 
-    private static void quote(ServerPlayer player,FacilityUpgradeRules.Cost cost,Item material,int next) {
-        player.sendSystemMessage(Component.translatable("message.dmzhideout.upgrade.quote",
-                next,cost.iron(),material.getDescription(),cost.secondary(),next));
+    private static void quote(ServerPlayer player,FacilityUpgradeDefinitions.Definition definition,int next) {
+        var line=Component.translatable("message.dmzhideout.upgrade.data_quote",next,definition.minimumCoreTier());
+        for(var material:definition.materials())
+            line.append("  ").append(material.item().getDescription()).append(" ×"+material.count());
+        player.sendSystemMessage(line);
     }
 
     private static void message(ServerPlayer player,String key,Object...args) {

@@ -13,6 +13,10 @@ public final class UpgradePanelRulesSmokeTest {
         assert !UpgradePanelRules.accepts(UpgradePanelRules.READY,2,1);
         assert !UpgradePanelRules.accepts(UpgradePanelRules.OFFLINE,1,1);
         assert !UpgradePanelRules.accepts(UpgradePanelRules.READY,3,3);
+        assert UpgradePanelRules.dataReason(1,3,true,5,2,false,true,true)==UpgradePanelRules.NO_RECIPE;
+        assert UpgradePanelRules.dataReason(1,3,true,2,4,true,true,false)==UpgradePanelRules.CORE;
+        assert UpgradePanelRules.dataReason(1,3,true,4,4,true,false,false)==UpgradePanelRules.MATERIALS;
+        assert UpgradePanelRules.dataReason(1,3,true,4,4,true,false,true)==UpgradePanelRules.READY;
         System.out.println("Upgrade panel policy: OK");
     }
 }

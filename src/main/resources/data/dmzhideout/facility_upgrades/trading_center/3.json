@@ -1,0 +1,42 @@
+{
+  "enabled": true,
+  "minimum_core_tier": 3,
+  "profiles": [
+    {
+      "required_mods": [
+        "dmzloot"
+      ],
+      "materials": [
+        {
+          "item": "dmzloot:scrap_iron",
+          "count": 32
+        },
+        {
+          "item": "dmzloot:circuit_board",
+          "count": 6
+        },
+        {
+          "item": "dmzloot:power_supply",
+          "count": 2
+        },
+        {
+          "item": "dmzloot:microcontroller",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "required_mods": [],
+      "materials": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 32
+        },
+        {
+          "item": "minecraft:redstone",
+          "count": 16
+        }
+      ]
+    }
+  ]
+}

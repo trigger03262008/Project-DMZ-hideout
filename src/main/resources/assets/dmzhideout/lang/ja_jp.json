@@ -93,5 +93,8 @@
   "screen.dmzhideout.med.locked": "Lv.%s 必要",
   "message.dmzhideout.trade.basket_limit": "一括売却は最大%s品目。設備を強化すると上限が増えます。",
   "message.dmzhideout.salvage.repair_level": "この工具の修理には解体ワークベンチLv.%sが必要です。",
-  "message.dmzhideout.salvage.integration_failed": "Lootとの連携または処理に失敗しました。"
+  "message.dmzhideout.salvage.integration_failed": "Lootとの連携または処理に失敗しました。",
+  "message.dmzhideout.upgrade.no_recipe": "この設備の強化条件が無効、または未定義です。",
+  "message.dmzhideout.upgrade.data_quote": "Lv.%sへの強化（コアLv.%s以上）：",
+  "screen.dmzhideout.upgrade.no_recipe": "強化条件が未定義・無効"
 }
