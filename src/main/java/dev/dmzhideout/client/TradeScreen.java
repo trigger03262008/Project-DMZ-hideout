@@ -157,6 +157,19 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 
     private boolean isEligible(ItemStack stack) {
         if(stack.isEmpty())return false;
+        // New Traders versions expose the actual adapter predicate. Older
+        // versions retain their existing preview; the server always settles.
+        if (ModList.get().isLoaded("dmztraders")) {
+            try {
+                return Boolean.TRUE.equals(Class.forName("dev.dmztraders.client.ClientTraderState")
+                        .getMethod("canBuyback", String.class, ItemStack.class)
+                        .invoke(null, traderId, stack));
+            } catch (NoSuchMethodException ignored) {
+                // Legacy Traders: keep the old approximate preview below.
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError unsupported) {
+                return false;
+            }
+        }
         String id=ForgeRegistries.ITEMS.getKey(stack.getItem()).toString();
         for(JsonElement entry:list(selectedTrader(),"buy_from_player")){
             JsonObject offer=entry.getAsJsonObject();
