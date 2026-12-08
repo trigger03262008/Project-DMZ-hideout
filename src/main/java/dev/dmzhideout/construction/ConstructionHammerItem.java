@@ -1,6 +1,9 @@
 package dev.dmzhideout.construction;
 
 import java.util.Locale;
+import dev.dmzhideout.block.HideoutBlocks;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,10 +22,24 @@ public final class ConstructionHammerItem extends Item {
         if (!(context.getLevel() instanceof ServerLevel level)
                 || !(context.getPlayer() instanceof ServerPlayer player)) return InteractionResult.PASS;
         var clicked = context.getClickedPos();
-        var target = ConstructionCheck.isFacility(level.getBlockState(clicked)) ? clicked : clicked.above();
-        var result = ConstructionCheck.inspect(level, player, target);
-        player.displayClientMessage(Component.translatable("message.dmzhideout.construction."
-                + result.name().toLowerCase(Locale.ROOT)), true);
+        var clickedState = level.getBlockState(clicked);
+        if (ConstructionCheck.isFacility(clickedState)) {
+            report(player, level, clicked, clickedState.getBlock(), true);
+        } else if (player.getOffhandItem().getItem() instanceof BlockItem item
+                && ConstructionCheck.isFacility(item.getBlock().defaultBlockState())) {
+            report(player, level, clicked.above(), item.getBlock(), true);
+        } else {
+            for (Block facility : java.util.List.of(HideoutBlocks.STASH.get(), HideoutBlocks.MED_STATION.get(),
+                    HideoutBlocks.TRADING_CENTER.get(), HideoutBlocks.SALVAGE_WORKBENCH.get()))
+                report(player, level, clicked.above(), facility, false);
+        }
         return InteractionResult.CONSUME;
+    }
+    private static void report(ServerPlayer player, ServerLevel level, net.minecraft.core.BlockPos target,
+                               Block facility, boolean actionbar) {
+        var result = ConstructionCheck.inspect(level,player,target,facility);
+        player.displayClientMessage(Component.translatable("message.dmzhideout.construction.preview",
+                facility.getName(), Component.translatable("message.dmzhideout.construction."
+                        + result.name().toLowerCase(Locale.ROOT))),actionbar);
     }
 }

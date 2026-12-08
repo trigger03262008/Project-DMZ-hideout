@@ -22,7 +22,7 @@ public final class ConstructionEvents {
                 || !(event.getEntity() instanceof ServerPlayer player)
                 || !player.getOffhandItem().is(HideoutBlocks.CONSTRUCTION_HAMMER.get())
                 || !ConstructionCheck.isFacility(event.getPlacedBlock())) return;
-        var result = ConstructionCheck.inspect(level, player, event.getPos());
+        var result = ConstructionCheck.inspect(level, player, event.getPos(), event.getPlacedBlock().getBlock());
         if (result == ConstructionCheck.Result.FORMED) return;
         // Forge rolls back the normal placement snapshot and restores its item.
         event.setCanceled(true);

@@ -47,6 +47,9 @@
   "message.dmzhideout.construction.formed": "Facility foundation complete.",
   "message.dmzhideout.construction.denied": "Construction requires your active, owned safe zone for the entire footprint.",
   "message.dmzhideout.construction.unloaded": "Construction area or active core is not loaded.",
-  "message.dmzhideout.construction.foundation": "Requires an iron block center and stone bricks on its four sides.",
-  "message.dmzhideout.construction.occupied": "The construction cell is occupied."
+  "message.dmzhideout.construction.foundation": "Foundation does not match this facility's blueprint.",
+  "message.dmzhideout.construction.occupied": "The construction cell is occupied.",
+  "message.dmzhideout.construction.blueprint": "No valid construction blueprint.",
+  "message.dmzhideout.construction.tier": "Core level too low.",
+  "message.dmzhideout.construction.preview": "%s: %s"
 }
