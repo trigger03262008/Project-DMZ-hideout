@@ -12,7 +12,19 @@ import net.minecraft.server.level.ServerPlayer;
 public final class HideoutApi {
     public record Home(String ownerKey, String dimension, BlockPos corePosition) { }
     public record HomeBounds(int tier, int horizontalRadius, int verticalRadius) { }
+    public record FacilityInfo(int tier,int maxTier,boolean enrolled,String status) { }
     private HideoutApi() { }
+
+    /** Read-only server-side facility level. Null if unavailable or access denied. */
+    public static FacilityInfo facilityInfo(ServerPlayer player,BlockPos pos) {
+        var info=dev.dmzhideout.construction.FacilityLevels.inspect(player,pos);
+        return info==null ? null : new FacilityInfo(info.tier(),info.maxTier(),info.enrolled(),info.status().name());
+    }
+
+    /** Zero if unavailable. Transaction callers must also verify facility type and range. */
+    public static int facilityOperationalTier(ServerPlayer player,BlockPos pos) {
+        return dev.dmzhideout.construction.FacilityLevels.operationalTier(player,pos);
+    }
 
     public static HomeBounds homeBounds(ServerPlayer player) {
         var zone = SafeZoneSavedData.of(player.serverLevel()).activeCore(player);

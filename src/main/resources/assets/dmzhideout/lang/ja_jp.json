@@ -64,5 +64,6 @@
   "message.dmzhideout.construction.already_registered": "この設備は登録済みです。",
   "message.dmzhideout.construction.registration_denied": "登録できません。所有権と距離を確認してください。",
   "message.dmzhideout.construction.state.unregistered": "設備状態：未登録。ハンマーを持ちスニーク右クリックで登録してください。",
-  "message.dmzhideout.construction.state.pending": "設備状態：設置確定待ち"
+  "message.dmzhideout.construction.state.pending": "設備状態：設置確定待ち",
+  "message.dmzhideout.facility.level": "設備レベル：Lv.%s / %s"
 }
