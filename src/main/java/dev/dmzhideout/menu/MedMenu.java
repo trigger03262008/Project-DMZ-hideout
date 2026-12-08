@@ -39,7 +39,8 @@ public final class MedMenu extends AbstractContainerMenu {
         super.broadcastChanges();
     }
     @Override public boolean stillValid(Player player) {
-        return player.level().getBlockState(pos).is(HideoutBlocks.MED_STATION.get())
+        return (!(player instanceof ServerPlayer sp) || dev.dmzhideout.construction.FacilityOperation.canOperate(sp,pos))
+                && player.level().getBlockState(pos).is(HideoutBlocks.MED_STATION.get())
                 && player.distanceToSqr(pos.getX()+0.5, pos.getY()+0.5, pos.getZ()+0.5) <= 64;
     }
     @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }

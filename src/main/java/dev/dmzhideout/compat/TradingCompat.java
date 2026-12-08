@@ -36,6 +36,7 @@ public final class TradingCompat {
     }
     private static long invokeBasket(String method,ServerPlayer player,
                                     BlockPos center,String traderId,JsonArray basket) {
+        if(!dev.dmzhideout.construction.FacilityOperation.canOperate(player,center))return -1;
         if(!ModList.get().isLoaded("dmztraders"))return -1;
         try {
             Object value=Class.forName("dev.dmztraders.api.TradersApi")
@@ -49,6 +50,7 @@ public final class TradingCompat {
     public static boolean trade(ServerPlayer player, BlockPos center,
                                 String traderId, String offerId, boolean buy,
                                 boolean payFromStash, boolean receiveToStash) {
+        if(!dev.dmzhideout.construction.FacilityOperation.canOperate(player,center))return false;
         if (!ModList.get().isLoaded("dmztraders")) return false;
         try {
             return Boolean.TRUE.equals(

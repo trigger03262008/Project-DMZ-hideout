@@ -27,7 +27,8 @@ public final class StashApi {
             if (!level.hasChunkAt(pos)) continue;
             BlockEntity entity = level.getBlockEntity(pos);
             if (entity instanceof StashBlockEntity stash && !stash.isRemoved()
-                    && !player.isSpectator() && stash.canAccess(player))
+                    && !player.isSpectator() && stash.canAccess(player)
+                    && dev.dmzhideout.construction.FacilityOperation.canOperate(level,pos,player))
                 return pos;
         }
         return null;
@@ -39,7 +40,8 @@ public final class StashApi {
             return null;
         BlockEntity be = level.getBlockEntity(pos);
         return be instanceof StashBlockEntity stash && !stash.isRemoved()
-                && !player.isSpectator() && stash.canAccess(player) ? stash : null;
+                && !player.isSpectator() && stash.canAccess(player)
+                && dev.dmzhideout.construction.FacilityOperation.canOperate(level,pos,player) ? stash : null;
     }
 
     public static boolean canInsert(ServerLevel level, BlockPos pos,

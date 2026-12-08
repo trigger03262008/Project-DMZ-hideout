@@ -1,7 +1,7 @@
 name: Hideout Forge CI
 on:
   push:
-    branches: [main, 'feature/hideout-v0.7.0-construction', 'feature/hideout-v0.7.1-blueprints', 'feature/hideout-v0.7.2-preview']
+    branches: [main, 'feature/hideout-v0.7.0-construction', 'feature/hideout-v0.7.1-blueprints', 'feature/hideout-v0.7.2-preview', 'feature/hideout-v0.7.3-facility-state']
   pull_request:
 jobs:
   smoke:
@@ -48,6 +48,11 @@ jobs:
           mkdir -p build/preview-tests
           javac --release 17 -d build/preview-tests src/main/java/dev/dmzhideout/construction/PreviewCell.java src/test/java/dev/dmzhideout/construction/PreviewCellSmokeTest.java
           java -ea -cp build/preview-tests dev.dmzhideout.construction.PreviewCellSmokeTest
+      - name: Facility lifecycle policy
+        run: |
+          mkdir -p build/facility-tests
+          javac --release 17 -d build/facility-tests src/main/java/dev/dmzhideout/construction/FacilityLifecycle.java src/test/java/dev/dmzhideout/construction/FacilityLifecycleSmokeTest.java
+          java -ea -cp build/facility-tests dev.dmzhideout.construction.FacilityLifecycleSmokeTest
       - name: Validate construction blueprint data
         run: python3 scripts/validate_blueprints.py
       - name: Radius, collision, and boundary visualization tests
@@ -78,12 +83,12 @@ jobs:
       - name: Verify optional real rig actions in the Stash screen
         run: |
           set -euo pipefail
-          JAR=build/libs/project-dmz-hideout-0.7.2.jar
+          JAR=build/libs/project-dmz-hideout-0.7.3.jar
           jar tf "$JAR" | grep -Fx 'dev/dmzhideout/client/HideoutRigBridge.class'
           grep -Fq 'HideoutRigBridge.equipCell' src/main/java/dev/dmzhideout/client/StashScreen.java
           grep -Fq 'HideoutRigBridge.swap' src/main/java/dev/dmzhideout/client/StashScreen.java
       - uses: actions/upload-artifact@v4
         with:
-          name: project-dmz-hideout-0.7.2
+          name: project-dmz-hideout-0.7.3
           path: build/libs/*.jar
           if-no-files-found: error

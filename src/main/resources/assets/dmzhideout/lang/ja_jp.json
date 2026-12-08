@@ -53,5 +53,10 @@
   "message.dmzhideout.construction.tier": "コアのレベルが不足しています。",
   "message.dmzhideout.construction.preview": "%s：%s",
   "message.dmzhideout.construction.legend": "建設プレビュー：緑＝正しい、黄＝不足、赤＝誤配置・障害物、青＝設備位置。",
-  "message.dmzhideout.construction.requirements": "不足・交換が必要なブロック："
+  "message.dmzhideout.construction.requirements": "不足・交換が必要なブロック：",
+  "message.dmzhideout.construction.offline": "設備は稼働停止中です。基礎・コア・権限を確認してください。スタッシュは直接操作で回収できます。",
+  "message.dmzhideout.construction.state.legacy": "設備状態：従来設置（建設管理対象外）",
+  "message.dmzhideout.construction.state.active": "設備状態：稼働可能",
+  "message.dmzhideout.construction.state.offline": "設備状態：稼働停止",
+  "message.dmzhideout.construction.state.unloaded": "設備状態：必要チャンク未ロード"
 }

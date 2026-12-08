@@ -53,5 +53,10 @@
   "message.dmzhideout.construction.tier": "Core level too low.",
   "message.dmzhideout.construction.preview": "%s: %s",
   "message.dmzhideout.construction.legend": "Construction preview: green = correct, yellow = missing, red = wrong/blocked, blue = facility position.",
-  "message.dmzhideout.construction.requirements": "Blocks needed or to replace: "
+  "message.dmzhideout.construction.requirements": "Blocks needed or to replace: ",
+  "message.dmzhideout.construction.offline": "Facility offline: check foundation, core and access. Direct Stash recovery remains available.",
+  "message.dmzhideout.construction.state.legacy": "Facility: legacy placement (not enrolled)",
+  "message.dmzhideout.construction.state.active": "Facility: operational",
+  "message.dmzhideout.construction.state.offline": "Facility: offline",
+  "message.dmzhideout.construction.state.unloaded": "Facility: required chunks not loaded"
 }

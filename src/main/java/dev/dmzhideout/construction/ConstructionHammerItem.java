@@ -25,6 +25,7 @@ public final class ConstructionHammerItem extends Item {
         var clickedState = level.getBlockState(clicked);
         if (ConstructionCheck.isFacility(clickedState)) {
             report(player, level, clicked, clickedState.getBlock(), true);
+            FacilityOperation.report(player,clicked);
         } else if (player.getOffhandItem().getItem() instanceof BlockItem item
                 && ConstructionCheck.isFacility(item.getBlock().defaultBlockState())) {
             report(player, level, clicked.above(), item.getBlock(), true);

@@ -49,17 +49,31 @@ public final class FacilityBlock extends BaseEntityBlock {
             stash.establishOwner(player);
     }
 
+    @Override public void onRemove(BlockState oldState, Level level, BlockPos pos,
+                                   BlockState newState, boolean moving) {
+        if(!oldState.is(newState.getBlock()) && level instanceof net.minecraft.server.level.ServerLevel server)
+            dev.dmzhideout.construction.ConstructionEvents.removed(server,pos);
+        super.onRemove(oldState,level,pos,newState,moving);
+    }
+
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos,
                                  Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+        boolean operational=dev.dmzhideout.construction.FacilityOperation.canOperate(sp,pos);
+        // Direct Stash access remains available for recovery, subject to original ownership.
+        if(!operational && kind!=Kind.STASH) {
+            dev.dmzhideout.construction.FacilityOperation.warn(sp);
+            return InteractionResult.CONSUME;
+        }
         BlockEntity entity = level.getBlockEntity(pos);
         if (entity instanceof StashBlockEntity stash) {
             if (!stash.canAccess(sp)) {
                 sp.displayClientMessage(Component.literal("Stash: 権限がありません"), true);
                 return InteractionResult.CONSUME;
             }
+            if(!operational) dev.dmzhideout.construction.FacilityOperation.warn(sp);
             NetworkHooks.openScreen(sp, stash, pos);
         } else if (entity instanceof FacilityBlockEntity facility) {
             NetworkHooks.openScreen(sp, facility, pos);

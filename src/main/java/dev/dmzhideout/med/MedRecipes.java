@@ -149,6 +149,7 @@ public final class MedRecipes {
      */
     public static boolean craft(ServerPlayer player,BlockPos center,String recipeId,
                                 boolean stashFirst,boolean outputStashFirst) {
+        if(!dev.dmzhideout.construction.FacilityOperation.canOperate(player,center)) return false;
         if(!player.serverLevel().getBlockState(center).is(HideoutBlocks.MED_STATION.get()))
             return false;
         if(player.distanceToSqr(center.getX()+0.5,center.getY()+0.5,center.getZ()+0.5)>64)
