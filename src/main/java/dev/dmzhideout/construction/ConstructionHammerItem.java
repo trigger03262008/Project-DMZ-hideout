@@ -29,6 +29,7 @@ public final class ConstructionHammerItem extends Item {
                 && ConstructionCheck.isFacility(item.getBlock().defaultBlockState())) {
             report(player, level, clicked.above(), item.getBlock(), true);
         } else {
+            ConstructionPreview.clear(player);
             for (Block facility : java.util.List.of(HideoutBlocks.STASH.get(), HideoutBlocks.MED_STATION.get(),
                     HideoutBlocks.TRADING_CENTER.get(), HideoutBlocks.SALVAGE_WORKBENCH.get()))
                 report(player, level, clicked.above(), facility, false);
@@ -38,6 +39,7 @@ public final class ConstructionHammerItem extends Item {
     private static void report(ServerPlayer player, ServerLevel level, net.minecraft.core.BlockPos target,
                                Block facility, boolean actionbar) {
         var result = ConstructionCheck.inspect(level,player,target,facility);
+        if (actionbar) ConstructionPreview.start(player,level,target,facility);
         player.displayClientMessage(Component.translatable("message.dmzhideout.construction.preview",
                 facility.getName(), Component.translatable("message.dmzhideout.construction."
                         + result.name().toLowerCase(Locale.ROOT))),actionbar);

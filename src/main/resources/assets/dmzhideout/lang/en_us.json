@@ -51,5 +51,7 @@
   "message.dmzhideout.construction.occupied": "The construction cell is occupied.",
   "message.dmzhideout.construction.blueprint": "No valid construction blueprint.",
   "message.dmzhideout.construction.tier": "Core level too low.",
-  "message.dmzhideout.construction.preview": "%s: %s"
+  "message.dmzhideout.construction.preview": "%s: %s",
+  "message.dmzhideout.construction.legend": "Construction preview: green = correct, yellow = missing, red = wrong/blocked, blue = facility position.",
+  "message.dmzhideout.construction.requirements": "Blocks needed or to replace: "
 }

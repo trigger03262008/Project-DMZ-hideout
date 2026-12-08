@@ -19,6 +19,21 @@ public final class ConstructionCheck {
     }
 
     public static Result inspect(ServerLevel level, ServerPlayer player, BlockPos target, Block facility) {
+        var blueprint = ConstructionBlueprints.forFacility(facility);
+        Result access = checkAccess(level,player,target,blueprint);
+        if (access != Result.READY) return access;
+        for (var cell : blueprint.cells()) {
+            BlockState state = level.getBlockState(target.offset(cell.offset()));
+            if (!state.is(cell.block())) return Result.FOUNDATION;
+        }
+        BlockState state = level.getBlockState(target);
+        if (state.is(facility)) return Result.FORMED;
+        return state.isAir() ? Result.READY : Result.OCCUPIED;
+    }
+
+    /** Validate all reads before exposing any footprint status. */
+    static Result checkAccess(ServerLevel level, ServerPlayer player, BlockPos target,
+                              ConstructionBlueprints.Blueprint blueprint) {
         if (player.isSpectator() || player instanceof net.minecraftforge.common.util.FakePlayer)
             return Result.DENIED;
         if (level.isOutsideBuildHeight(target) || !level.getWorldBorder().isWithinBounds(target))
@@ -30,7 +45,6 @@ public final class ConstructionCheck {
         if (!level.hasChunkAt(zone.center())) return Result.UNLOADED;
         if (!level.getBlockState(zone.center()).is(HideoutBlocks.HIDEOUT_CORE.get()))
             return Result.DENIED;
-        var blueprint = ConstructionBlueprints.forFacility(facility);
         if (blueprint == null) return Result.BLUEPRINT;
         if (zone.size().tier() < blueprint.minimumCoreTier()) return Result.TIER;
         // Validate the whole footprint before reading its blocks, without forcing chunks.
@@ -41,13 +55,6 @@ public final class ConstructionCheck {
             if (!level.hasChunkAt(p)) return Result.UNLOADED;
             if (!zone.equals(data.at(level, p))) return Result.DENIED;
         }
-        for (var cell : blueprint.cells()) {
-            BlockState state = level.getBlockState(target.offset(cell.offset()));
-            if (!state.is(cell.block()))
-                return Result.FOUNDATION;
-        }
-        BlockState state = level.getBlockState(target);
-        if (state.is(facility)) return Result.FORMED;
-        return state.isAir() ? Result.READY : Result.OCCUPIED;
+        return Result.READY;
     }
 }

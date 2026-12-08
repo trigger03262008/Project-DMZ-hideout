@@ -51,5 +51,7 @@
   "message.dmzhideout.construction.occupied": "設備設置位置が塞がっています。",
   "message.dmzhideout.construction.blueprint": "有効な建設ブループリントがありません。",
   "message.dmzhideout.construction.tier": "コアのレベルが不足しています。",
-  "message.dmzhideout.construction.preview": "%s：%s"
+  "message.dmzhideout.construction.preview": "%s：%s",
+  "message.dmzhideout.construction.legend": "建設プレビュー：緑＝正しい、黄＝不足、赤＝誤配置・障害物、青＝設備位置。",
+  "message.dmzhideout.construction.requirements": "不足・交換が必要なブロック："
 }
