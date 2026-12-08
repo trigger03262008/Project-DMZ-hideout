@@ -19,6 +19,7 @@ public final class HideoutClientScreens {
             MenuScreens.register(HideoutBlocks.STASH_MENU.get(), StashScreen::new);
             MenuScreens.register(HideoutBlocks.MED_MENU.get(), MedScreen::new);
             MenuScreens.register(HideoutBlocks.TRADE_MENU.get(), TradeScreen::new);
+            MenuScreens.register(HideoutBlocks.UPGRADE_MENU.get(), FacilityUpgradeScreen::new);
         });
     }
 }

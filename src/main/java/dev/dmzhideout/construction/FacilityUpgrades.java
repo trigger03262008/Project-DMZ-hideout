@@ -19,7 +19,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class FacilityUpgrades {
     private FacilityUpgrades() {}
 
-    private static Item secondary(String path) {
+    public static Item secondary(String path) {
         return switch(path) {
             case "med_station" -> Items.COPPER_INGOT;
             case "trading_center" -> Items.REDSTONE;
@@ -31,13 +31,14 @@ public final class FacilityUpgrades {
     static void handleSneakUse(ServerLevel level,ServerPlayer player,BlockPos pos) {
         // Without the explicit iron marker retain the existing registration gesture.
         if(!player.getOffhandItem().is(Items.IRON_INGOT)) {
-            FacilityRegistration.register(level,player,pos);
+            if (!dev.dmzhideout.menu.FacilityUpgradeMenu.open(player,pos))
+                FacilityRegistration.register(level,player,pos);
             return;
         }
-        upgrade(level,player,pos);
+        upgrade(level,player,pos,0);
     }
 
-    private static void upgrade(ServerLevel level,ServerPlayer player,BlockPos pos) {
+    public static void upgrade(ServerLevel level,ServerPlayer player,BlockPos pos,int expectedTier) {
         if(player.serverLevel()!=level || player instanceof FakePlayer || player.isSpectator() || !player.isAlive()
                 || !player.getMainHandItem().is(HideoutBlocks.CONSTRUCTION_HAMMER.get())
                 || !level.hasChunkAt(pos) || player.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)>64) {
@@ -55,6 +56,7 @@ public final class FacilityUpgrades {
             message(player,"denied"); return;
         }
         int current=data.tier(pos,id);
+        if(expectedTier!=0 && current!=expectedTier) { message(player,"stale"); return; }
         var cost=FacilityUpgradeRules.cost(id.getPath(),current);
         if(cost==null) { message(player,"maximum"); return; }
         var zones=SafeZoneSavedData.of(level);
@@ -110,7 +112,10 @@ public final class FacilityUpgrades {
         var id=ForgeRegistries.BLOCKS.getKey(player.serverLevel().getBlockState(pos).getBlock());
         if(id==null) return;
         var cost=FacilityUpgradeRules.cost(id.getPath(),info.tier());
-        if(cost!=null) quote(player,cost,secondary(id.getPath()),info.tier()+1);
+        if(cost!=null) {
+            quote(player,cost,secondary(id.getPath()),info.tier()+1);
+            player.sendSystemMessage(Component.translatable("message.dmzhideout.upgrade.open_hint"));
+        }
     }
 
     private static void quote(ServerPlayer player,FacilityUpgradeRules.Cost cost,Item material,int next) {

@@ -72,5 +72,21 @@
   "message.dmzhideout.upgrade.maximum": "Maximum facility level.",
   "message.dmzhideout.upgrade.core": "Core Lv. %s or higher required.",
   "message.dmzhideout.upgrade.success": "Facility upgraded to Lv. %s.",
-  "message.dmzhideout.upgrade.quote": "Upgrade to Lv. %s: iron ingots ×%s, %s ×%s, core Lv. %s. Sneak-right-click with hammer and offhand iron."
+  "message.dmzhideout.upgrade.quote": "Upgrade to Lv. %s: iron ingots ×%s, %s ×%s, core Lv. %s. Sneak-right-click with hammer and offhand iron.",
+  "screen.dmzhideout.upgrade.title": "Upgrade: %s",
+  "screen.dmzhideout.upgrade.confirm": "UPGRADE",
+  "screen.dmzhideout.upgrade.close": "Close",
+  "screen.dmzhideout.upgrade.loading": "Waiting for server...",
+  "screen.dmzhideout.upgrade.level": "Lv. %s → %s",
+  "screen.dmzhideout.upgrade.max_level": "Lv. %s (MAX)",
+  "screen.dmzhideout.upgrade.core": "Core %s / %s",
+  "screen.dmzhideout.upgrade.core_current": "Core %s",
+  "screen.dmzhideout.upgrade.ready": "Ready to upgrade",
+  "screen.dmzhideout.upgrade.creative": "Creative: no material cost",
+  "screen.dmzhideout.upgrade.maximum": "Maximum level reached",
+  "screen.dmzhideout.upgrade.offline": "Facility offline",
+  "screen.dmzhideout.upgrade.core_low": "Core level too low",
+  "screen.dmzhideout.upgrade.materials": "Insufficient materials",
+  "message.dmzhideout.upgrade.stale": "Facility level changed. Review the new quote.",
+  "message.dmzhideout.upgrade.open_hint": "Sneak-right-click a registered facility with hammer and no offhand iron to open upgrades."
 }

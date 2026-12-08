@@ -89,6 +89,9 @@ public final class HideoutBlocks {
     public static final RegistryObject<MenuType<TradeMenu>> TRADE_MENU =
             MENUS.register("trading_center", () -> IForgeMenuType.create(TradeMenu::new));
 
+    public static final RegistryObject<MenuType<dev.dmzhideout.menu.FacilityUpgradeMenu>> UPGRADE_MENU =
+            MENUS.register("facility_upgrade", () -> IForgeMenuType.create(dev.dmzhideout.menu.FacilityUpgradeMenu::new));
+
     public static final RegistryObject<CreativeModeTab> HIDEOUT_TAB =
             TABS.register("hideout", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.dmzhideout"))

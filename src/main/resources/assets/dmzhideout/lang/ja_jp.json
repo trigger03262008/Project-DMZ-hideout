@@ -72,5 +72,21 @@
   "message.dmzhideout.upgrade.maximum": "最大レベルです。",
   "message.dmzhideout.upgrade.core": "コアLv.%s以上が必要です。",
   "message.dmzhideout.upgrade.success": "設備をLv.%sに強化しました。",
-  "message.dmzhideout.upgrade.quote": "Lv.%sへの強化：鉄インゴット×%s、%s×%s、コアLv.%s。ハンマー＋オフハンド鉄でスニーク右クリック。"
+  "message.dmzhideout.upgrade.quote": "Lv.%sへの強化：鉄インゴット×%s、%s×%s、コアLv.%s。ハンマー＋オフハンド鉄でスニーク右クリック。",
+  "screen.dmzhideout.upgrade.title": "設備強化：%s",
+  "screen.dmzhideout.upgrade.confirm": "アップグレード",
+  "screen.dmzhideout.upgrade.close": "閉じる",
+  "screen.dmzhideout.upgrade.loading": "サーバー情報を取得中…",
+  "screen.dmzhideout.upgrade.level": "Lv.%s → %s",
+  "screen.dmzhideout.upgrade.max_level": "Lv.%s（最大）",
+  "screen.dmzhideout.upgrade.core": "コア %s / %s",
+  "screen.dmzhideout.upgrade.core_current": "コア %s",
+  "screen.dmzhideout.upgrade.ready": "強化可能",
+  "screen.dmzhideout.upgrade.creative": "クリエイティブ：素材消費なし",
+  "screen.dmzhideout.upgrade.maximum": "最大レベルに到達",
+  "screen.dmzhideout.upgrade.offline": "設備が停止中",
+  "screen.dmzhideout.upgrade.core_low": "コアレベル不足",
+  "screen.dmzhideout.upgrade.materials": "素材不足",
+  "message.dmzhideout.upgrade.stale": "設備レベルが変わりました。再確認してください。",
+  "message.dmzhideout.upgrade.open_hint": "登録済み設備は鉄を持たずにハンマーでShift＋右クリックすると強化画面を開きます。"
 }
