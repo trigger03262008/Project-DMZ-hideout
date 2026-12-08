@@ -41,5 +41,12 @@
   "message.dmzhideout.stash.compacted": "Stash organized: %s slots freed.",
   "message.dmzhideout.stash.deposited": "Deposited %s items. Unaccepted items remain in your inventory.",
   "message.dmzhideout.stash.bulk_denied": "Action denied: wait for synchronization, clear cursor and check permissions.",
-  "message.dmzhideout.stash.bulk_compat": "Bulk deposit requires a compatible DMZ Inventory version."
+  "message.dmzhideout.stash.bulk_compat": "Bulk deposit requires a compatible DMZ Inventory version.",
+  "item.dmzhideout.construction_hammer": "Construction Hammer",
+  "message.dmzhideout.construction.ready": "Foundation ready. Hold the hammer in your offhand and place a facility on the center.",
+  "message.dmzhideout.construction.formed": "Facility foundation complete.",
+  "message.dmzhideout.construction.denied": "Construction requires your active, owned safe zone for the entire footprint.",
+  "message.dmzhideout.construction.unloaded": "Construction area or active core is not loaded.",
+  "message.dmzhideout.construction.foundation": "Requires an iron block center and stone bricks on its four sides.",
+  "message.dmzhideout.construction.occupied": "The construction cell is occupied."
 }

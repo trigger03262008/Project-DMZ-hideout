@@ -1,7 +1,7 @@
 name: Hideout Forge CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/hideout-v0.7.0-construction']
   pull_request:
 jobs:
   smoke:
@@ -38,6 +38,11 @@ jobs:
           java -ea -cp build/scroll-tests dev.dmzhideout.menu.StashRulesSmokeTest
           java -ea -cp build/scroll-tests dev.dmzhideout.menu.ScrollMathSmokeTest
           java -ea -cp build/scroll-tests dev.dmzhideout.client.TradeGridHitTestSmokeTest
+      - name: Construction layout regression
+        run: |
+          mkdir -p build/construction-tests
+          javac --release 17 -d build/construction-tests src/main/java/dev/dmzhideout/construction/ConstructionLayout.java src/test/java/dev/dmzhideout/construction/ConstructionLayoutSmokeTest.java
+          java -ea -cp build/construction-tests dev.dmzhideout.construction.ConstructionLayoutSmokeTest
       - name: Radius, collision, and boundary visualization tests
         run: |
           mkdir -p build/pure
@@ -66,12 +71,12 @@ jobs:
       - name: Verify optional real rig actions in the Stash screen
         run: |
           set -euo pipefail
-          JAR=build/libs/project-dmz-hideout-0.6.2.jar
+          JAR=build/libs/project-dmz-hideout-0.7.0.jar
           jar tf "$JAR" | grep -Fx 'dev/dmzhideout/client/HideoutRigBridge.class'
           grep -Fq 'HideoutRigBridge.equipCell' src/main/java/dev/dmzhideout/client/StashScreen.java
           grep -Fq 'HideoutRigBridge.swap' src/main/java/dev/dmzhideout/client/StashScreen.java
       - uses: actions/upload-artifact@v4
         with:
-          name: project-dmz-hideout-0.6.2
+          name: project-dmz-hideout-0.7.0
           path: build/libs/*.jar
           if-no-files-found: error

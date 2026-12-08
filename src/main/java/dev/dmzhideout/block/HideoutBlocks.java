@@ -41,6 +41,9 @@ public final class HideoutBlocks {
     public static final RegistryObject<Item> HIDEOUT_CORE_ITEM = ITEMS.register("hideout_core",
             () -> new HideoutCoreItem(HIDEOUT_CORE.get(), new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> CONSTRUCTION_HAMMER = ITEMS.register("construction_hammer",
+            () -> new dev.dmzhideout.construction.ConstructionHammerItem(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<Block> STASH = BLOCKS.register("stash",
             () -> new FacilityBlock(FacilityBlock.Kind.STASH, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL).strength(4.0F, 1000.0F)));
@@ -92,6 +95,7 @@ public final class HideoutBlocks {
                     .icon(() -> new ItemStack(HIDEOUT_CORE_ITEM.get()))
                     .displayItems((parameters, output) -> {
                         output.accept(HIDEOUT_CORE_ITEM.get());
+                        output.accept(CONSTRUCTION_HAMMER.get());
                         output.accept(STASH_ITEM.get());
                         output.accept(MED_ITEM.get());
                         output.accept(TRADING_ITEM.get());

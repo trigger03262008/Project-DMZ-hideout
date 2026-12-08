@@ -41,5 +41,12 @@
   "message.dmzhideout.stash.compacted": "整理完了：%s枠を確保しました。",
   "message.dmzhideout.stash.deposited": "%s個収納しました。入らないアイテムは手元に残ります。",
   "message.dmzhideout.stash.bulk_denied": "操作不可：同期・カーソル・権限を確認してください。",
-  "message.dmzhideout.stash.bulk_compat": "一括収納には対応するDMZ Inventoryが必要です。"
+  "message.dmzhideout.stash.bulk_compat": "一括収納には対応するDMZ Inventoryが必要です。",
+  "item.dmzhideout.construction_hammer": "建設ハンマー",
+  "message.dmzhideout.construction.ready": "基礎完成。ハンマーをオフハンドに持ち、中央上に設備を設置してください。",
+  "message.dmzhideout.construction.formed": "設備の基礎構造が完成しています。",
+  "message.dmzhideout.construction.denied": "建設範囲全体が自分の有効なセーフゾーン内にある必要があります。",
+  "message.dmzhideout.construction.unloaded": "建設範囲または有効なコアが未ロードです。",
+  "message.dmzhideout.construction.foundation": "中央に鉄ブロック、東西南北に石レンガが必要です。",
+  "message.dmzhideout.construction.occupied": "設備設置位置が塞がっています。"
 }
