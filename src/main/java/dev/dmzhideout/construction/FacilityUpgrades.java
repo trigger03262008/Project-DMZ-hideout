@@ -46,6 +46,7 @@ public final class FacilityUpgrades {
         if(FacilityOperation.status(level,pos,player)!=FacilityLifecycle.Status.ACTIVE) {
             message(player,"denied"); return;
         }
+        var identity=data.identity(pos,id);
         int current=data.tier(pos,id);
         if(expectedTier!=0 && current!=expectedTier) { message(player,"stale"); return; }
         if(current>=FacilityLevelRules.MAX) { message(player,"maximum"); return; }
@@ -66,7 +67,9 @@ public final class FacilityUpgrades {
         for(var material:definition.materials()) {
             int[] plan=FacilityUpgradeRules.plan(counts(before,material.item()),creative?0:material.count());
             if(plan==null) { quote(player,definition,current+1); return; }
-            for(int i=0;i<plan.length;i++)deduction[i]+=plan[i];
+            if(!FacilityUpgradeRules.mergeDeduction(deduction,plan,before.stream().map(ItemStack::getCount).toList())) {
+                message(player,"denied"); return;
+            }
         }
         List<ItemStack> after=new ArrayList<>();
         for(int i=0;i<before.size();i++) {
@@ -74,15 +77,17 @@ public final class FacilityUpgrades {
             stack.shrink(deduction[i]);
             after.add(stack.isEmpty()?ItemStack.EMPTY:stack);
         }
-        // Server thread is the transaction boundary. Roll back slots if CAS refuses.
+        // Only touched slots are modified; preserve other stacks and their capabilities.
+        if(!creative && !unchanged(player,before,deduction)) { message(player,"stale"); return; }
+        // Server thread is the transaction boundary. Roll back touched slots if CAS refuses.
         try {
-            if(!creative) apply(player,after);
-            if(!data.advance(pos,id,current,current+1,zone.size().tier())) {
-                if(!creative) apply(player,before);
+            if(!creative) apply(player,after,deduction);
+            if(!data.advance(pos,id,identity,current,current+1,zone.size().tier())) {
+                if(!creative) apply(player,before,deduction);
                 message(player,"denied"); return;
             }
         } catch(RuntimeException failure) {
-            if(!creative) apply(player,before);
+            if(!creative) apply(player,before,deduction);
             com.mojang.logging.LogUtils.getLogger().error("Facility upgrade transaction failed at {}",pos,failure);
             message(player,"denied"); return;
         }
@@ -93,10 +98,21 @@ public final class FacilityUpgrades {
         return stacks.stream().map(s->s.is(item)?s.getCount():0).toList();
     }
 
-    private static void apply(ServerPlayer player,List<ItemStack> stacks) {
+    private static boolean unchanged(ServerPlayer player,List<ItemStack> before,int[] deduction) {
         var inv=player.getInventory();
-        for(int i=0;i<inv.items.size();i++) inv.items.set(i,stacks.get(i).copy());
-        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,stacks.get(stacks.size()-1).copy());
+        for(int i=0;i<inv.items.size();i++)
+            if(deduction[i]>0 && !ItemStack.matches(inv.items.get(i),before.get(i))) return false;
+        int off=before.size()-1;
+        return deduction[off]==0 || ItemStack.matches(player.getOffhandItem(),before.get(off));
+    }
+
+    private static void apply(ServerPlayer player,List<ItemStack> stacks,int[] deduction) {
+        var inv=player.getInventory();
+        for(int i=0;i<inv.items.size();i++)
+            if(deduction[i]>0) inv.items.set(i,stacks.get(i).copy());
+        int off=stacks.size()-1;
+        if(deduction[off]>0)
+            player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,stacks.get(off).copy());
         inv.setChanged();
     }
 
@@ -104,7 +120,7 @@ public final class FacilityUpgrades {
         var info=FacilityLevels.inspect(player,pos);
         if(info==null || !info.enrolled()) return;
         var id=ForgeRegistries.BLOCKS.getKey(player.serverLevel().getBlockState(pos).getBlock());
-        if(id==null) return;
+        if(id==null || !FacilityLevelRules.managedLevel(id.getPath())) return;
         var definition=FacilityUpgradeDefinitions.get(id,info.tier());
         if(definition!=null) {
             quote(player,definition,info.tier()+1);

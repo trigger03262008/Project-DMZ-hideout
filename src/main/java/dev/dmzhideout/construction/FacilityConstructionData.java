@@ -2,6 +2,7 @@ package dev.dmzhideout.construction;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -12,7 +13,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /** Per-dimension enrollment records, independent of inventory or facility contents. */
 public final class FacilityConstructionData extends SavedData {
-    private record Entry(ResourceLocation block,int tier) {}
+    private record Entry(ResourceLocation block,int tier,UUID identity) {}
     private final Map<BlockPos,Entry> built = new HashMap<>();
     private FacilityConstructionData() {}
 
@@ -32,7 +33,9 @@ public final class FacilityConstructionData extends SavedData {
                 data.built.putIfAbsent(BlockPos.of(row.getLong("Pos")),
                         new Entry(block,FacilityLevelRules.managedLevel(block.getPath())
                                 && row.contains("FacilityTier",Tag.TAG_INT)
-                                ? FacilityLevelRules.normalize(row.getInt("FacilityTier")) : FacilityLevelRules.INITIAL));
+                                ? FacilityLevelRules.normalize(row.getInt("FacilityTier")) : FacilityLevelRules.INITIAL,
+                                row.hasUUID("Identity") ? row.getUUID("Identity") : UUID.randomUUID()));
+            if(block!=null && !row.hasUUID("Identity")) data.setDirty();
         }
         return data;
     }
@@ -43,6 +46,7 @@ public final class FacilityConstructionData extends SavedData {
             CompoundTag row=new CompoundTag();
             row.putLong("Pos",pos.asLong());
             row.putString("Block",entry.block().toString());
+            row.putUUID("Identity",entry.identity());
             if(FacilityLevelRules.managedLevel(entry.block().getPath())) row.putInt("FacilityTier",entry.tier());
             rows.add(row);
         });
@@ -58,9 +62,14 @@ public final class FacilityConstructionData extends SavedData {
     void enroll(BlockPos pos,ResourceLocation block) {
         // Repeated enrollment must never reset an upgraded facility.
         if(block!=null && !matches(pos,block)) {
-            built.put(pos.immutable(),new Entry(block,FacilityLevelRules.INITIAL));
+            built.put(pos.immutable(),new Entry(block,FacilityLevelRules.INITIAL,UUID.randomUUID()));
             setDirty();
         }
+    }
+
+    /** Read-only identity of this enrollment; recreated on ordinary removal and registration. */
+    public UUID identity(BlockPos pos,ResourceLocation block) {
+        return matches(pos,block) ? built.get(pos).identity() : null;
     }
 
     int tier(BlockPos pos,ResourceLocation block) {
@@ -68,10 +77,10 @@ public final class FacilityConstructionData extends SavedData {
     }
 
     /** Internal compare-and-set for future server-side paid upgrade transactions. */
-    boolean advance(BlockPos pos,ResourceLocation block,int expected,int next,int coreTier) {
-        if(!matches(pos,block) || !FacilityLevelRules.managedLevel(block.getPath())
+    boolean advance(BlockPos pos,ResourceLocation block,UUID identity,int expected,int next,int coreTier) {
+        if(!UpgradePanelRules.sameEnrollment(identity,identity(pos,block)) || !FacilityLevelRules.managedLevel(block.getPath())
                 || !FacilityLevelRules.canAdvance(built.get(pos).tier(),expected,next,coreTier)) return false;
-        built.put(pos.immutable(),new Entry(block,next));
+        built.put(pos.immutable(),new Entry(block,next,identity));
         setDirty();
         return true;
     }

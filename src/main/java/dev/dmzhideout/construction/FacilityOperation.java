@@ -11,7 +11,7 @@ public final class FacilityOperation {
     private FacilityOperation() {}
 
     public static FacilityLifecycle.Status status(ServerLevel level,BlockPos pos,ServerPlayer player) {
-        if(player==null || player.serverLevel()!=level || player.isSpectator()
+        if(level==null || pos==null || player==null || player.serverLevel()!=level || player.isSpectator()
                 || player instanceof net.minecraftforge.common.util.FakePlayer || !player.isAlive())
             return FacilityLifecycle.Status.OFFLINE;
         if(!level.hasChunkAt(pos)) return FacilityLifecycle.Status.UNLOADED;

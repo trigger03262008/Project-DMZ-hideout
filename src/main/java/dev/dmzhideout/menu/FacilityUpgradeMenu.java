@@ -27,6 +27,7 @@ public final class FacilityUpgradeMenu extends AbstractContainerMenu {
     private final ServerLevel openedLevel;
     private final Block openedBlock;
     private final long openedRevision;
+    private final java.util.UUID openedIdentity;
     private static final int MATERIALS=FacilityUpgradeDefinitions.MAX_MATERIALS, START=7;
     private final SimpleContainerData data=new SimpleContainerData(START+4*MATERIALS);
 
@@ -38,6 +39,7 @@ public final class FacilityUpgradeMenu extends AbstractContainerMenu {
         openedLevel=inv.player instanceof ServerPlayer sp ? sp.serverLevel() : null;
         openedBlock=inv.player.level().getBlockState(pos).getBlock();
         openedRevision=FacilityUpgradeDefinitions.revision();
+        openedIdentity=openedLevel==null?null:FacilityConstructionData.of(openedLevel).identity(pos,ForgeRegistries.BLOCKS.getKey(openedBlock));
         addDataSlots(data);
         if(inv.player instanceof ServerPlayer sp) refresh(sp);
     }
@@ -107,7 +109,8 @@ public final class FacilityUpgradeMenu extends AbstractContainerMenu {
                 || !openedLevel.hasChunkAt(pos) || sp.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)>64
                 || !openedLevel.getBlockState(pos).is(openedBlock)) return false;
         var info=FacilityLevels.inspect(sp,pos);
-        return info!=null && info.enrolled();
+        return info!=null && info.enrolled() && UpgradePanelRules.sameEnrollment(openedIdentity,
+                FacilityConstructionData.of(openedLevel).identity(pos,ForgeRegistries.BLOCKS.getKey(openedBlock)));
     }
 
     @Override public void broadcastChanges() {

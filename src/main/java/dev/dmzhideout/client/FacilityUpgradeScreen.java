@@ -23,7 +23,7 @@ public final class FacilityUpgradeScreen extends AbstractContainerScreen<Facilit
             if(minecraft!=null && minecraft.gameMode!=null && menu.reason()==UpgradePanelRules.READY)
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId,menu.tier());
         }).bounds(leftPos+12,topPos+190,178,22).build());
-        addRenderableWidget(Button.builder(t("close"),b->onClose()).bounds(leftPos+196,topPos+150,76,22).build());
+        addRenderableWidget(Button.builder(t("close"),b->onClose()).bounds(leftPos+196,topPos+190,76,22).build());
     }
     @Override protected void containerTick() { super.containerTick(); confirm.active=menu.reason()==UpgradePanelRules.READY; }
     @Override public void render(GuiGraphics g,int x,int y,float partial) {
@@ -38,7 +38,7 @@ public final class FacilityUpgradeScreen extends AbstractContainerScreen<Facilit
         g.fill(leftPos+12,topPos+156,leftPos+272,topPos+184,0xFF212A2D);
     }
     @Override protected void renderLabels(GuiGraphics g,int x,int y) {
-        g.drawString(font,title,12,10,WHITE,false);
+        g.drawString(font,font.plainSubstrByWidth(title.getString(),260),12,10,WHITE,false);
         if(menu.tier()==0){g.drawString(font,t("loading"),12,40,GRAY,false);return;}
         boolean max=menu.tier()>=menu.maxTier();
         g.drawString(font,max?t("max_level",menu.tier()):t("level",menu.tier(),menu.tier()+1),12,38,WHITE,false);
@@ -48,8 +48,9 @@ public final class FacilityUpgradeScreen extends AbstractContainerScreen<Facilit
             for(int i=0;i<menu.materialCount();i++){
                 int yRow=64+22*i;
                 g.renderItem(new ItemStack(menu.material(i)),18,yRow);
-                g.drawString(font,font.plainSubstrByWidth(menu.material(i).getDescription().getString(),158),40,yRow+4,WHITE,false);
-                g.drawString(font,menu.owned(i)+" / "+menu.required(i),212,yRow+4,
+                g.drawString(font,font.plainSubstrByWidth(menu.material(i).getDescription().getString(),145),40,yRow+4,WHITE,false);
+                String quantity=menu.owned(i)+" / "+menu.required(i);
+                g.drawString(font,quantity,266-font.width(quantity),yRow+4,
                         menu.creative()||menu.owned(i)>=menu.required(i)?GREEN:RED,false);
             }
         }

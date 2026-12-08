@@ -19,6 +19,9 @@ public final class UpgradePanelRules {
         if(core<requiredCore)return CORE;
         return !creative && !sufficient ? MATERIALS : READY;
     }
+    public static boolean sameEnrollment(java.util.UUID opened,java.util.UUID actual) {
+        return opened!=null && opened.equals(actual);
+    }
     public static boolean accepts(int reason,int actualTier,int expectedTier) {
         return reason==READY && actualTier>=1 && actualTier<3 && actualTier==expectedTier;
     }

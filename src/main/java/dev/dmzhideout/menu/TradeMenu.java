@@ -282,7 +282,7 @@ public final class TradeMenu extends AbstractContainerMenu {
         super.broadcastChanges();
     }
     @Override public boolean stillValid(Player player){
-        return (!(player instanceof ServerPlayer sp) || dev.dmzhideout.construction.FacilityOperation.canOperate(sp,center))
+        return (!(player instanceof ServerPlayer sp) || dev.dmzhideout.construction.FacilityLevels.operationalTier(sp,center)>0)
                 && player.level().getBlockState(center).is(HideoutBlocks.TRADING_CENTER.get())
                 &&player.distanceToSqr(center.getX()+.5D,center.getY()+.5D,
                         center.getZ()+.5D)<=64D;

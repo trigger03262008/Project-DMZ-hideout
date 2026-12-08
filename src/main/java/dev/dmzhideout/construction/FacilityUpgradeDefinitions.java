@@ -40,7 +40,7 @@ public final class FacilityUpgradeDefinitions {
                     ResourceLocation id=entry.getKey();
                     if(!DMZHideout.MOD_ID.equals(id.getNamespace()))continue;
                     try {
-                        String[] path=id.getPath().split("/");
+                        String[] path=id.getPath().split("/",-1);
                         if(path.length!=2 || !FacilityLevelRules.managedLevel(path[0])
                                 || !Set.of("2","3").contains(path[1]))continue;
                         int target=Integer.parseInt(path[1]);
@@ -74,7 +74,10 @@ public final class FacilityUpgradeDefinitions {
                             Set<Item> seen=new HashSet<>();
                             for(var element:materials) {
                                 JsonObject row=element.getAsJsonObject();
-                                ResourceLocation itemId=ResourceLocation.tryParse(row.get("item").getAsString());
+                                JsonElement itemValue=row.get("item");
+                                if(itemValue==null || !itemValue.isJsonPrimitive() || !itemValue.getAsJsonPrimitive().isString())
+                                    throw new IllegalArgumentException("Expected item ID string");
+                                ResourceLocation itemId=ResourceLocation.tryParse(itemValue.getAsString());
                                 if(itemId==null || !ForgeRegistries.ITEMS.containsKey(itemId))throw new IllegalArgumentException("Unknown material");
                                 Item item=ForgeRegistries.ITEMS.getValue(itemId);
                                 if(item==null || item==Items.AIR || item==HideoutBlocks.CONSTRUCTION_HAMMER.get() || !seen.add(item))

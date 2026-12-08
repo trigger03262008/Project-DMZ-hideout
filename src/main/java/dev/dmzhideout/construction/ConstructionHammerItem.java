@@ -17,6 +17,7 @@ public final class ConstructionHammerItem extends Item {
     public ConstructionHammerItem(Properties properties) { super(properties); }
 
     @Override public InteractionResult useOn(UseOnContext context) {
+        if (context.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (context.getClickedFace() != Direction.UP) return InteractionResult.PASS;
         if (context.getLevel().isClientSide) return InteractionResult.SUCCESS;
         if (!(context.getLevel() instanceof ServerLevel level)

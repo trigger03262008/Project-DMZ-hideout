@@ -19,7 +19,7 @@ public final class TradingCompat {
         try {
             return Boolean.TRUE.equals(Class.forName("dev.dmztraders.api.TradersApi")
                     .getMethod("traderExists",String.class).invoke(null,traderId));
-        }catch(ReflectiveOperationException | RuntimeException exception){return false;}
+        }catch(ReflectiveOperationException | LinkageError | RuntimeException exception){return false;}
     }
 
     public static String buybackOffer(String traderId,ItemStack item) {
@@ -28,7 +28,7 @@ public final class TradingCompat {
             return (String)Class.forName("dev.dmztraders.api.TradersApi")
                     .getMethod("findBuybackOffer",String.class,ItemStack.class)
                     .invoke(null,traderId,item);
-        }catch(ReflectiveOperationException | RuntimeException exception){return "";}
+        }catch(ReflectiveOperationException | LinkageError | RuntimeException exception){return "";}
     }
 
     public static long quoteBasket(ServerPlayer player,BlockPos center,
@@ -41,9 +41,9 @@ public final class TradingCompat {
     }
     private static long invokeBasket(String method,ServerPlayer player,
                                     BlockPos center,String traderId,JsonArray basket) {
+        if(!validCenter(player,center))return -1;
         int tier=dev.dmzhideout.construction.FacilityLevels.operationalTier(player,center);
         if(basket==null || !dev.dmzhideout.construction.FacilityServiceLevels.allowsBasket(tier,basket.size()))return -1;
-        if(!validCenter(player,center))return -1;
         if(!ModList.get().isLoaded("dmztraders"))return -1;
         try {
             Object value=Class.forName("dev.dmztraders.api.TradersApi")
@@ -51,7 +51,7 @@ public final class TradingCompat {
                             String.class,JsonArray.class)
                     .invoke(null,player,center,traderId,basket);
             return ((Number)value).longValue();
-        }catch(ReflectiveOperationException | RuntimeException exception){return -1;}
+        }catch(ReflectiveOperationException | LinkageError | RuntimeException exception){return -1;}
     }
 
     public static boolean trade(ServerPlayer player, BlockPos center,
@@ -68,7 +68,7 @@ public final class TradingCompat {
                                     boolean.class,boolean.class)
                             .invoke(null,player,center,traderId,offerId,buy,
                                     payFromStash,receiveToStash));
-        } catch (ReflectiveOperationException e) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             return false;
         }
     }
