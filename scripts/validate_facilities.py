@@ -42,7 +42,7 @@ assert js("src/main/resources/pack.mcmeta")["pack"]["pack_format"]==15
 # Keep the artifact check tied to the declared Gradle version so patch
 # releases cannot accidentally fail on a hard-coded previous version.
 import re
-version_match = re.search(r"(?m)^version\s*=\s*'(\d+\.\d+\.\d+)'\s*$", read("build.gradle"))
+version_match = re.search(r"(?m)^version\s*=\s*'(\d+\.\d+\.\d+(?:-rc\d+)?)'\s*$", read("build.gradle"))
 assert version_match, "Missing semantic version in build.gradle"
 version = version_match.group(1)
 assert f"project-dmz-hideout-{version}" in read(".github/workflows/hideout-ci.yml")
@@ -111,3 +111,6 @@ for entry in ("HIDEOUT_CORE_ITEM","STASH_ITEM","MED_ITEM","TRADING_ITEM","SALVAG
 for locale in ("en_us","ja_jp"):
     assert js(f"src/main/resources/assets/dmzhideout/lang/{locale}.json")["itemGroup.dmzhideout"]
 print("Hideout v0.4.0 independent Creative Mode tab: OK")
+
+# PR #12 compatibility must coexist with the v0.8.x basket limit.
+assert "canBuyback" in trade and "previewItem" in trade and "menu.basketLimit()" in trade

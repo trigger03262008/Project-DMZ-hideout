@@ -240,8 +240,16 @@ public final class StashBlockEntity extends BlockEntity implements MenuProvider 
         for (int n : tag.getIntArray("Locked")) {
             if (n >= 0 && n < capacity()) locked.add(n);
         }
-        if (tag.contains("Items", net.minecraft.nbt.Tag.TAG_COMPOUND))
-            storage.deserializeNBT(tag.getCompound("Items"));
+        if (tag.contains("Items", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            // Older handlers can have stored only their then-visible capacity.
+            // Forge deserializeNBT adopts Size; normalize smaller sizes before loading.
+            // Never truncate a larger incoming handler, even if some cells are hidden.
+            CompoundTag items=tag.getCompound("Items").copy();
+            if(items.getInt("Size")<MAX_SLOTS) items.putInt("Size",MAX_SLOTS);
+            storage.deserializeNBT(items);
+        } else {
+            storage.setSize(MAX_SLOTS);
+        }
     }
 
     @Override
