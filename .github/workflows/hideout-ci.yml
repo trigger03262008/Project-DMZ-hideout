@@ -124,13 +124,13 @@ jobs:
       - name: Verify optional real rig actions in the Stash screen
         run: |
           set -euo pipefail
-          JAR=build/libs/project-dmz-hideout-1.0.0-rc5.jar
+          JAR=build/libs/project-dmz-hideout-1.0.0-rc6.jar
           jar tf "$JAR" | grep -Fx 'dev/dmzhideout/client/HideoutRigBridge.class'
           grep -Fq 'HideoutRigBridge.equipCell' src/main/java/dev/dmzhideout/client/StashScreen.java
           grep -Fq 'HideoutRigBridge.swap' src/main/java/dev/dmzhideout/client/StashScreen.java
       - uses: actions/upload-artifact@v4
         with:
-          name: project-dmz-hideout-1.0.0-rc5
+          name: project-dmz-hideout-1.0.0-rc6
           path: build/libs/*.jar
           if-no-files-found: error
 
@@ -144,7 +144,7 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - uses: actions/download-artifact@v4
         with:
-          name: project-dmz-hideout-1.0.0-rc5
+          name: project-dmz-hideout-1.0.0-rc6
           path: smoke-artifact
       - name: Install disposable Forge dedicated server
         run: |
@@ -153,12 +153,12 @@ jobs:
           curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 -o forge-installer.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-installer.jar
           java -jar forge-installer.jar --installServer > installer-output.log 2>&1 || { tail -100 installer-output.log; exit 1; }
       - name: Verify packaged Hideout startup, data and clean shutdown
-        run: python3 tools/server_smoke.py --server-dir smoke-server --jar smoke-artifact/project-dmz-hideout-1.0.0-rc5.jar
+        run: python3 tools/server_smoke.py --server-dir smoke-server --jar smoke-artifact/project-dmz-hideout-1.0.0-rc6.jar
       - name: Upload dedicated server evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hideout-1.0.0-rc5-dedicated-server-evidence
+          name: hideout-1.0.0-rc6-dedicated-server-evidence
           path: |
             smoke-server/installer-output.log
             smoke-server/hideout-smoke.log
@@ -205,7 +205,7 @@ jobs:
           python3 tools/verify_client_smoke.py --log smoke-client/client-output.log --exit-code "$status" --result smoke-client/result.json
       - uses: actions/download-artifact@v4
         with:
-          name: project-dmz-hideout-1.0.0-rc5
+          name: project-dmz-hideout-1.0.0-rc6
           path: restart-artifact
       - name: Install fresh Forge server for saved-world reload
         run: |
@@ -214,12 +214,12 @@ jobs:
           curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 -o forge-installer.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-installer.jar
           java -jar forge-installer.jar --installServer > installer-output.log 2>&1 || { tail -100 installer-output.log; exit 1; }
       - name: Reload a copy of the exact client-generated world
-        run: python3 tools/restart_smoke.py --world run-client-smoke/saves/dmzhideout-ci-gui --server-dir smoke-restart --jar restart-artifact/project-dmz-hideout-1.0.0-rc5.jar
+        run: python3 tools/restart_smoke.py --world run-client-smoke/saves/dmzhideout-ci-gui --server-dir smoke-restart --jar restart-artifact/project-dmz-hideout-1.0.0-rc6.jar
       - name: Upload graphical client evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hideout-1.0.0-rc5-development-client-evidence
+          name: hideout-1.0.0-rc6-development-client-evidence
           path: |
             smoke-client/
             smoke-restart/installer-output.log
@@ -258,7 +258,7 @@ jobs:
         run: python3 tools/stage_integration.py
       - uses: actions/download-artifact@v4
         with:
-          name: project-dmz-hideout-1.0.0-rc5
+          name: project-dmz-hideout-1.0.0-rc6
           path: integration-artifact
       - name: Install dedicated Forge for full MOD set
         run: |
@@ -267,7 +267,7 @@ jobs:
           curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 -o forge-installer.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-installer.jar
           java -jar forge-installer.jar --installServer > installer-output.log 2>&1 || { tail -100 installer-output.log; exit 1; }
       - name: Packaged six-MOD dedicated server
-        run: python3 tools/server_smoke.py --server-dir integration-server --jar integration-artifact/project-dmz-hideout-1.0.0-rc5.jar --dependencies integration-deps
+        run: python3 tools/server_smoke.py --server-dir integration-server --jar integration-artifact/project-dmz-hideout-1.0.0-rc6.jar --dependencies integration-deps
       - name: Install virtual display
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libopenal1 libglfw3
       - name: Integrated graphical client and live transactions
@@ -294,7 +294,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hideout-rc5-integration-evidence
+          name: hideout-rc6-integration-evidence
           path: |
             integration-lock-result.json
             integration-server/installer-output.log
@@ -305,4 +305,46 @@ jobs:
             integration-client/
             run-client-smoke/logs/latest.log
             run-client-smoke/crash-reports/
+          if-no-files-found: warn
+
+  multiplayer-smoke:
+    needs: forge
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.8'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: project-dmz-hideout-1.0.0-rc6
+          path: multiplayer-artifact
+      - name: Install virtual graphics and dedicated Forge
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libopenal1 libglfw3
+          mkdir -p smoke-multiplayer
+          cd smoke-multiplayer
+          curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 -o forge-installer.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-installer.jar
+          java -jar forge-installer.jar --installServer > installer-output.log 2>&1 || { tail -100 installer-output.log; exit 1; }
+      - name: Two real graphical clients, shared stash and reconnect
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: python3 tools/multiplayer_smoke.py --server-dir smoke-multiplayer --jar multiplayer-artifact/project-dmz-hideout-1.0.0-rc6.jar
+      - name: Upload multiplayer evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hideout-rc6-multiplayer-evidence
+          path: |
+            smoke-multiplayer/*.log
+            smoke-multiplayer/result.json
+            smoke-multiplayer/control/
+            smoke-multiplayer/logs/latest.log
+            smoke-multiplayer/crash-reports/
+            multiplayer-clients/*/run-multiplayer-smoke/logs/latest.log
+            multiplayer-clients/*/run-multiplayer-smoke/crash-reports/
           if-no-files-found: warn

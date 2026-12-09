@@ -4,7 +4,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '1.0.0-rc5'
+version = '1.0.0-rc6'
 group = 'dev.dmzhideout'
 base { archivesName = 'project-dmz-hideout' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -20,6 +20,16 @@ minecraft {
             mods { dmzhideout { source sourceSets.main } }
         }
         client {
+            if (project.hasProperty('hideoutMultiplayerRole')) {
+                def role = project.property('hideoutMultiplayerRole').toString()
+                if (!(role in ['owner','guest'])) throw new GradleException("Invalid QA role")
+                workingDirectory project.file('run-multiplayer-smoke')
+                args '--width', '1280', '--height', '720', '--username', role == 'owner' ? 'HideoutQAOwner' : 'HideoutQAGuest'
+                jvmArgs '-Xms256M', '-Xmx1536M'
+                property 'dmzhideout.multiplayerRole', role
+                property 'dmzhideout.multiplayerControl', project.property('hideoutMultiplayerControl').toString()
+                property 'dmzhideout.multiplayerDirectory', project.file('run-multiplayer-smoke').absolutePath
+            }
             if (project.hasProperty('hideoutClientSmoke')) {
                 workingDirectory project.file('run-client-smoke')
                 args '--width', '1280', '--height', '720'
