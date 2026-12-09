@@ -6,9 +6,10 @@ from pathlib import Path
 
 PASS="HIDEOUT_CLIENT_SMOKE_PASS title_frames=3 menus=4 facilities=5 resources=ok"
 FAIL="HIDEOUT_CLIENT_SMOKE_FAIL"
+GUI_PASS="HIDEOUT_GUI_SMOKE_PASS stash=ok med=ok trade=ok upgrade=ok close=ok conservation=ok"
 
 def evaluate(text, exit_code):
-    return exit_code == 0 and PASS in text and FAIL not in text
+    return exit_code == 0 and PASS in text and GUI_PASS in text and FAIL not in text and "HIDEOUT_GUI_SMOKE_FAIL" not in text
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -19,7 +20,7 @@ def main():
     text=args.log.read_text(encoding="utf-8",errors="replace") if args.log.exists() else ""
     passed=evaluate(text,args.exit_code)
     result={"mode":"ForgeGradle development client; not packaged JAR",
-            "gradle_exit_code":args.exit_code,"checkpoint":PASS in text,
+            "gradle_exit_code":args.exit_code,"checkpoint":PASS in text,"gui_checkpoint":GUI_PASS in text,
             "failure_marker":FAIL in text,"result":"PASS" if passed else "FAIL"}
     args.result.write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(result,indent=2))

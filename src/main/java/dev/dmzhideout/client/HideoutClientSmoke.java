@@ -24,6 +24,7 @@ public final class HideoutClientSmoke {
     private static int titleFrames;
     private static boolean finished,announced;
     private static String lastState="";
+    private static HideoutGuiSmoke gui;
     private HideoutClientSmoke(){}
     @SubscribeEvent public static void render(TickEvent.RenderTickEvent event){
         if(!ENABLED||finished||event.phase!=TickEvent.Phase.END)return;
@@ -51,6 +52,12 @@ public final class HideoutClientSmoke {
         try {
             String directory=System.getProperty("dmzhideout.clientSmokeDirectory","");
             require(!directory.isBlank() && mc.gameDirectory.toPath().toAbsolutePath().normalize().equals(Path.of(directory).toAbsolutePath().normalize()),"not isolated smoke directory");
+            if(gui!=null){
+                require(now-firstTick<360_000_000_000L,"GUI checkpoint timeout");
+                if(!gui.tick(mc))return;
+                LogUtils.getLogger().info(HideoutGuiSmoke.PASS);
+                finished=true;mc.stop();return;
+            }
             require(mc.player==null && mc.level==null && mc.getConnection()==null,"unexpected world or connection");
             require(now-firstTick<360_000_000_000L,"title checkpoint timeout: "+state);
             if(titleFrames<3||!(mc.screen instanceof TitleScreen)||mc.getOverlay()!=null)return;
@@ -65,6 +72,9 @@ public final class HideoutClientSmoke {
                 require(mc.getResourceManager().getResource(new ResourceLocation(DMZHideout.MOD_ID,"blockstates/"+id+".json")).isPresent(),"missing blockstate "+id);
             require(mc.getResourceManager().getResource(new ResourceLocation(DMZHideout.MOD_ID,"models/item/construction_hammer.json")).isPresent(),"missing hammer model");
             LogUtils.getLogger().info("HIDEOUT_CLIENT_SMOKE_PASS title_frames=3 menus=4 facilities=5 resources=ok");
+            gui=HideoutGuiSmoke.begin(mc);
+            firstTick=System.nanoTime();
+            return;
         }catch(RuntimeException|LinkageError error){
             LogUtils.getLogger().error("HIDEOUT_CLIENT_SMOKE_FAIL",error);
         }
