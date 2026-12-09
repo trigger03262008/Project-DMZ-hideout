@@ -37,6 +37,7 @@ def main():
     parser.add_argument("--jar", type=Path, required=True)
     parser.add_argument("--forge", default="1.20.1-47.4.28")
     parser.add_argument("--timeout", type=int, default=240)
+    parser.add_argument("--dependencies", type=Path)
     args = parser.parse_args()
     root = args.server_dir.resolve()
     jar = args.jar.resolve()
@@ -50,6 +51,13 @@ def main():
     if any(mods.iterdir()):
         raise RuntimeError("Dedicated smoke test requires an empty mods directory")
     shutil.copy2(jar, mods / jar.name)
+    dependencies=[]
+    if args.dependencies:
+        files=sorted(args.dependencies.resolve().glob("*.jar"))
+        if len(files)!=5:raise RuntimeError("Expected five dependency jars")
+        for dep in files:
+            shutil.copy2(dep,mods/dep.name)
+            dependencies.append({"jar":dep.name,"sha256":hashlib.sha256(dep.read_bytes()).hexdigest()})
     # CI environment only: bind loopback, no public/offline service, disposable flat world.
     (root / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     (root / "server.properties").write_text(
@@ -60,13 +68,13 @@ def main():
     log = root / "hideout-smoke.log"
     evidence = {"forge": args.forge, "jar": jar.name,
                 "sha256": hashlib.sha256(jar.read_bytes()).hexdigest(),
-                "startup": False, "hideout_command_registration": False,
+                "dependencies": dependencies, "startup": False, "hideout_command_registration": False,
                 "data_runtime_smoke": False, "clean_exit": False, "result": "FAIL"}
     process = None
     try:
         with log.open("w", encoding="utf-8") as writer, log.open("r", encoding="utf-8", errors="replace") as reader:
             process = subprocess.Popen(
-                ["java", "-Xms512M", "-Xmx2G", "-Ddmzhideout.serverSmoke=true", "@" + str(launch.relative_to(root)), "nogui"],
+                ["java", "-Xms512M", "-Xmx2G", "-Ddmzhideout.serverSmoke=true", "-Ddmzhideout.integrationSmoke="+str(bool(dependencies)).lower(), "@" + str(launch.relative_to(root)), "nogui"],
                 cwd=root, stdin=subprocess.PIPE, stdout=writer, stderr=subprocess.STDOUT,
                 text=True)
             wait_for(process, reader, [READY], args.timeout)

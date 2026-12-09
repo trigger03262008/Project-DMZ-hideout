@@ -1,0 +1,52 @@
+[
+  {
+    "key": "pda",
+    "repo": "trigger03262008/Project-DMZ-P.D.A",
+    "sha": "691b2866198327e1395a354741b99eb5274e5507",
+    "run": 48079676389,
+    "artifact": "project-dmz-pda-2.0.0-rc5",
+    "group": "dev.dmzpda",
+    "version": "2.0.0-rc5",
+    "mod_id": "dmzpda"
+  },
+  {
+    "key": "health",
+    "repo": "trigger03262008/Project-DMZ-Health",
+    "sha": "054f0cc8adb312a1500373b167caec1fa441423e",
+    "run": 47345688780,
+    "artifact": "project-dmz-health-1.1.16",
+    "group": "dev.dmzcore",
+    "version": "1.1.16",
+    "mod_id": "dmzcore"
+  },
+  {
+    "key": "inventory",
+    "repo": "trigger03262008/Project-DMZ-Inventory",
+    "sha": "bf476c740a9ba7b5196d8bcb7ddca7ed2ad94588",
+    "run": 46655704836,
+    "artifact": "project-dmz-inventory-v0.9.12-magazine-unpacking",
+    "group": "dev.dmzinventory",
+    "version": "0.9.12",
+    "mod_id": "dmzinventory"
+  },
+  {
+    "key": "traders",
+    "repo": "trigger03262008/Project-DMZ-Traders",
+    "sha": "a3d4cec211ec09c6fd5cb2590c8e9fb3eb080006",
+    "run": 48242557137,
+    "artifact": "project-dmz-traders-0.9.14",
+    "group": "dev.dmztraders",
+    "version": "0.9.14",
+    "mod_id": "dmztraders"
+  },
+  {
+    "key": "loot",
+    "repo": "trigger03262008/Project-DMZ-Loot",
+    "sha": "d67b0ada850bcdc4dcfb048416739a47f4c7a6b0",
+    "run": 47114763687,
+    "artifact": "project-dmz-loot-0.5.0",
+    "group": "dev.dmzloot",
+    "version": "0.5.0",
+    "mod_id": "dmzloot"
+  }
+]

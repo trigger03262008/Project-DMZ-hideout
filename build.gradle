@@ -4,7 +4,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '1.0.0-rc4'
+version = '1.0.0-rc5'
 group = 'dev.dmzhideout'
 base { archivesName = 'project-dmz-hideout' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -24,13 +24,26 @@ minecraft {
                 workingDirectory project.file('run-client-smoke')
                 args '--width', '1280', '--height', '720'
                 property 'dmzhideout.clientSmoke', 'true'
+                if (project.hasProperty('hideoutIntegrationSmoke')) property 'dmzhideout.integrationSmoke', 'true'
                 property 'dmzhideout.clientSmokeDirectory', project.file('run-client-smoke').absolutePath
             }
         }
         server { args '--nogui' }
     }
 }
-dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.4.28' }
+if (project.hasProperty('hideoutIntegrationSmoke')) {
+    repositories { maven { url = uri(project.file('smoke-deps')); content { includeGroup('dev.dmzpda'); includeGroup('dev.dmzcore'); includeGroup('dev.dmzinventory'); includeGroup('dev.dmztraders'); includeGroup('dev.dmzloot') } } }
+}
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.28'
+    if (project.hasProperty('hideoutIntegrationSmoke')) {
+        runtimeOnly fg.deobf('dev.dmzpda:project-dmz-pda:2.0.0-rc5')
+        runtimeOnly fg.deobf('dev.dmzcore:project-dmz-health:1.1.16')
+        runtimeOnly fg.deobf('dev.dmzinventory:project-dmz-inventory:0.9.12')
+        runtimeOnly fg.deobf('dev.dmztraders:project-dmz-traders:0.9.14')
+        runtimeOnly fg.deobf('dev.dmzloot:project-dmz-loot:0.5.0')
+    }
+}
 tasks.named('processResources', ProcessResources).configure {
     inputs.property 'mod_version', project.version
     filesMatching('META-INF/mods.toml') { expand(mod_version: project.version) }
