@@ -51,6 +51,7 @@ public final class HideoutGuiSmoke {
     private final AtomicReference<Throwable> failure=new AtomicReference<>();
     private volatile BlockPos stashPos,medPos,tradePos;
     private volatile boolean verified;
+    private HideoutWorldSmoke world;
     private int stage,frames,lastStage=-1,epoch;
     private Screen renderedScreen;
     private HideoutGuiSmoke(){}
@@ -259,7 +260,13 @@ public final class HideoutGuiSmoke {
                     verified=true;
                 });
             }
-            case 16 -> {if(verified){active=null;return true;}}
+            case 16 -> {
+                if(!verified)return false;
+                LogUtils.getLogger().info(PASS);
+                active=null;world=new HideoutWorldSmoke(stashPos,medPos);
+                stage=17;
+            }
+            case 17 -> {if(world.tick(mc))return true;}
             default -> throw new IllegalStateException("unknown GUI stage");
         }
         return false;
