@@ -6,12 +6,12 @@ Keep main untouched until the integration PR is validated. No v0.9 infrastructur
 
 Reference PDA RC2 31d6c4d6, RC3 9551d4bd, RC4 d755c3ed, RC5 51ad7099: packaged dedicated server runner, opt-in server fixture, development graphical smoke, GUI checkpoints and actual world staging. Hideout requires its own test evidence; PDA passes are not Hideout passes.
 
-| Gate | Required evidence | RC1 status |
+| Gate | Required evidence | Latest recorded status |
 |---|---|---|
-| 0 | Exact source merge, Forge build, static and pure regression | pending CI |
-| 1 | Exact packaged JAR SHA-256, Forge dedicated ready, command registration, clean stop, level.dat | implemented, not run |
-| 2 | Live JVM detached zone/owner/stash NBT fixtures; legacy handler migration, no loss/duplication | initial fixture implemented, not run |
-| 3 | Graphical development client startup, title frames, registration, clean exit; separately packaged client | not implemented |
+| 0 | Exact source merge, Forge build, static and pure regression | RC1 PASS |
+| 1 | Exact packaged JAR SHA-256, Forge dedicated ready, command registration, clean stop, level.dat | RC1 PASS |
+| 2 | Live JVM detached zone/owner/stash NBT fixtures; legacy handler migration, no loss/duplication | RC1 PASS (detached fixtures only) |
+| 3 | Graphical development client startup, title frames, registration, clean exit; separately packaged client | RC2 development test implemented, CI pending; packaged client not run |
 | 4 | Stash, Med, Trade, Upgrade GUI render/input and invalid actions, supported scales; core/hammer/salvage interactions | not implemented |
 | 5 | Real disposable world, actual placement/cancel, enrollment, upgrade, save/restart, rollback and two-player ownership | not implemented |
 | 6 | Pinned PDA/Health/Inventory/Traders/Loot jars, dedicated and graphical client, live transaction/reconnect | not implemented |
@@ -19,3 +19,8 @@ Reference PDA RC2 31d6c4d6, RC3 9551d4bd, RC4 d755c3ed, RC5 51ad7099: packaged d
 Gate 2 uses in-memory SavedData, detached StashBlockEntity instances and isolated FakePlayer profiles for ownership. It does not cover actual multiplayer, team membership transition, packet delivery or live world saves. Test-only command requires explicit JVM property, dedicated console, permission 4. Runner refuses existing worlds/properties/mods, loopback online mode, no RCON. No use against real saves. Include exact commit, job ID, hashes, logs, test results and blockers. Missing evidence, failed or skipped required jobs are NOT passes.
 
 Release blockers: item loss/duplication, save migration failure, unauthorized access, stale GUI transactions, crash/deadlock, missing integration evidence. Do not publish v1.0.0 or start new infrastructure features until all gates pass. Next RC extends verified baseline, not a parallel gameplay branch.
+
+## Execution record
+- RC1 head 8beeb6bd3a21b6f8e7362b7039e4f5d5afdf877d, run 48236578028: all three jobs PASS. Dedicated log contains HIDEOUT_SERVER_DATA_SMOKE_PASS zones owners stash legacy_nbt. Tested JAR SHA-256 a81713ea8ad97903572f0fc993e9e1083e41592e83b77e3fb3b883198fa0a077.
+- RC2 extends the same integration PR #13 branch; the branch name still contains rc1 to preserve the PR. Version/artifact are 1.0.0-rc2. RC1 commit remains immutable in history. No gameplay changes.
+- Development client: virtual display, Mesa software graphics, isolated first-run options, three rendered title frames, four menu screen registrations, five facility blocks and resource presence. Verifier rejects missing/fail markers and nonzero exit. No world, actual facility rendering, packet delivery or packaged-client verification yet.

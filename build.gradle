@@ -4,7 +4,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '1.0.0-rc1'
+version = '1.0.0-rc2'
 group = 'dev.dmzhideout'
 base { archivesName = 'project-dmz-hideout' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -19,7 +19,13 @@ minecraft {
             property 'forge.logging.console.level', 'info'
             mods { dmzhideout { source sourceSets.main } }
         }
-        client {}
+        client {
+            if (project.hasProperty('hideoutClientSmoke')) {
+                workingDirectory project.file('run-client-smoke')
+                property 'dmzhideout.clientSmoke', 'true'
+                property 'dmzhideout.clientSmokeDirectory', project.file('run-client-smoke').absolutePath
+            }
+        }
         server { args '--nogui' }
     }
 }
