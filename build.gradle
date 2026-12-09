@@ -22,6 +22,7 @@ minecraft {
         client {
             if (project.hasProperty('hideoutClientSmoke')) {
                 workingDirectory project.file('run-client-smoke')
+                args '--width', '1280', '--height', '720'
                 property 'dmzhideout.clientSmoke', 'true'
                 property 'dmzhideout.clientSmokeDirectory', project.file('run-client-smoke').absolutePath
             }

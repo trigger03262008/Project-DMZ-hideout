@@ -162,7 +162,12 @@ public final class HideoutGuiSmoke {
         switch(stage){
             case 0 -> {
                 if(mc.screen!=null)return false;
-                require(mc.getWindow().getGuiScaledWidth()>=574&&mc.getWindow().getGuiScaledHeight()>=297,"GUI fixture requires sufficient resolution");
+                var window=mc.getWindow();
+                int width=window.getGuiScaledWidth(),height=window.getGuiScaledHeight();
+                LogUtils.getLogger().info("HIDEOUT_GUI_SMOKE_DISPLAY framebuffer={}x{} gui={}x{} scale={}",
+                        window.getWidth(),window.getHeight(),width,height,window.getGuiScale());
+                require(width>=574&&height>=297,"GUI fixture requires sufficient resolution: "+width+"x"+height);
+                require(mc.options.guiScale().get()==2,"expected GUI scale 2");
                 stage=1;server(mc,this::setup);
             }
             case 1 -> {

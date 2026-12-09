@@ -12,7 +12,7 @@ Reference PDA RC2 31d6c4d6, RC3 9551d4bd, RC4 d755c3ed, RC5 51ad7099: packaged d
 | 1 | Exact packaged JAR SHA-256, Forge dedicated ready, command registration, clean stop, level.dat | RC1 PASS |
 | 2 | Live JVM detached zone/owner/stash NBT fixtures; legacy handler migration, no loss/duplication | RC1 PASS (detached fixtures only) |
 | 3 | Graphical development client startup, title frames, registration, clean exit; separately packaged client | RC2 development PASS; packaged client not run |
-| 4 | Stash, Med, Trade, Upgrade GUI render/input and invalid actions, supported scales; core/hammer/salvage interactions | RC3 initial GUI fixture implemented, CI pending |
+| 4 | Stash, Med, Trade, Upgrade GUI render/input and invalid actions, supported scales; core/hammer/salvage interactions | RC3 initial run FAIL at display precondition; resolution retry pending |
 | 5 | Real disposable world, actual placement/cancel, enrollment, upgrade, save/restart, rollback and two-player ownership | not implemented |
 | 6 | Pinned PDA/Health/Inventory/Traders/Loot jars, dedicated and graphical client, live transaction/reconnect | not implemented |
 
@@ -27,3 +27,5 @@ Release blockers: item loss/duplication, save migration failure, unauthorized ac
 
 - RC2 head 16840560a9d628b6dc718db8115e90047a632475, run 48241185885: all four jobs PASS, title checkpoint confirmed. Development client only.
 - RC3: same draft PR #13. Disposable creative flat integrated world; actual server menus open via facility use, actual ScreenEvent.Render.Post frames and mouse input. Stash filter packet sync; Med tabs and disabled Lv3 display fixture; Trade tabs, source toggle and absent Traders settlement buttons; Upgrade core gate and close. Server verifies original Stash counts, facility tier and closed menus. Test requires both title and GUI checkpoint + clean process exit. Setup directly places fixture blocks; this is not a construction, restart or actual crafting/trading test. Client-only synthetic recipe never registered server side. Core and salvage have no dedicated screen; their interactions remain RC4/RC5. Only default GUI scale tested; other scales and external MODs pending.
+
+- RC3 head a820021f83e86a51a2d254a4794f60ea4805a9f4, run 48241811037: Forge build, pure regression and packaged dedicated runtime PASS. Development client title checkpoint PASS; integrated flat world creation/join PASS. GUI fixture failed at stage 0 before placing any facilities: "GUI fixture requires sufficient resolution". No facility GUI checkpoint passed. Xvfb screen dimensions alone do not set Minecraft's window dimensions. Retry explicitly launches a 1280x720 window inside a 1600x900 virtual screen, seeds matching overrides and retains GUI scale 2. Log actual framebuffer and scaled GUI dimensions; retain strict size precondition. No production layout, menu or transaction behavior changed. RC4 blocked until GUI checks pass.

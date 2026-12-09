@@ -185,7 +185,7 @@ jobs:
           mkdir -p run-client-smoke
           test ! -e run-client-smoke/options.txt
           test ! -e run-client-smoke/saves
-          printf '%s\n' 'version:3465' 'onboardAccessibility:false' 'narrator:0' 'guiScale:2' 'renderDistance:2' 'simulationDistance:5' > run-client-smoke/options.txt
+          printf '%s\n' 'version:3465' 'onboardAccessibility:false' 'narrator:0' 'guiScale:2' 'overrideWidth:1280' 'overrideHeight:720' 'renderDistance:2' 'simulationDistance:5' > run-client-smoke/options.txt
       - name: Launch graphical development client
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -194,10 +194,10 @@ jobs:
         run: |
           mkdir -p smoke-client
           set +e
-          timeout --kill-after=30s 18m xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient -PhideoutClientSmoke --no-daemon --max-workers=1 --stacktrace > smoke-client/client-output.log 2>&1
+          timeout --kill-after=30s 18m xvfb-run -a -s "-screen 0 1600x900x24" gradle runClient -PhideoutClientSmoke --no-daemon --max-workers=1 --stacktrace > smoke-client/client-output.log 2>&1
           status=$?
           set -e
-          grep -E 'HIDEOUT_CLIENT_SMOKE_(BOOT|STATE|PASS|FAIL)|HIDEOUT_GUI_SMOKE_(STAGE|PASS|FAIL)' smoke-client/client-output.log || true
+          grep -E 'HIDEOUT_CLIENT_SMOKE_(BOOT|STATE|PASS|FAIL)|HIDEOUT_GUI_SMOKE_(STAGE|DISPLAY|PASS|FAIL)' smoke-client/client-output.log || true
           tail -150 smoke-client/client-output.log
           python3 tools/verify_client_smoke.py --log smoke-client/client-output.log --exit-code "$status" --result smoke-client/result.json
       - name: Upload graphical client evidence
