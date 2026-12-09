@@ -1,0 +1,42 @@
+{
+  "enabled": true,
+  "minimum_core_tier": 3,
+  "profiles": [
+    {
+      "required_mods": [
+        "dmzloot"
+      ],
+      "materials": [
+        {
+          "item": "dmzloot:scrap_iron",
+          "count": 32
+        },
+        {
+          "item": "dmzloot:scrap_cloth",
+          "count": 24
+        },
+        {
+          "item": "dmzloot:silicone_tube",
+          "count": 8
+        },
+        {
+          "item": "dmzloot:pressure_gauge",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "required_mods": [],
+      "materials": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 32
+        },
+        {
+          "item": "minecraft:copper_ingot",
+          "count": 16
+        }
+      ]
+    }
+  ]
+}

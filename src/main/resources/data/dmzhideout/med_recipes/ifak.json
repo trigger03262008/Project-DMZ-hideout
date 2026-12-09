@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "dmzhideout:ifak",
+  "label": "IFAK医療キット / IFAK",
+  "required_mods": [
+    "dmzcore"
+  ],
+  "output": "dmzcore:ifak",
+  "count": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 5
+    },
+    {
+      "item": "minecraft:string",
+      "count": 12
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 6
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    }
+  ],
+  "category": "HEAL",
+  "craft_time": 0,
+  "minimum_station_tier": 3
+}

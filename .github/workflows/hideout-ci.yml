@@ -1,7 +1,7 @@
 name: Hideout Forge CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/hideout-v0.7.0-construction', 'feature/hideout-v0.7.1-blueprints', 'feature/hideout-v0.7.2-preview', 'feature/hideout-v0.7.3-facility-state', 'feature/hideout-v0.7.4-construction-mode', 'feature/hideout-v0.7.5-construction-hardening', 'feature/hideout-v0.8.0-facility-levels', 'feature/hideout-v0.8.1-facility-upgrades', 'feature/hideout-v0.8.2-upgrade-gui', 'feature/hideout-v0.8.3-med-levels', 'feature/hideout-v0.8.4-trade-loot-levels', 'feature/hideout-v0.8.5-upgrade-data', 'feature/hideout-v0.8.6-level-hardening', 'release/hideout-v1.0.0-rc*']
   pull_request:
 jobs:
   smoke:
@@ -23,20 +23,92 @@ jobs:
         run: |
           mkdir -p build/scroll-tests
           javac --release 17 -d build/scroll-tests \
+            src/main/java/dev/dmzhideout/menu/StashViewGate.java \
+            src/test/java/dev/dmzhideout/menu/StashViewGateSmokeTest.java \
+            src/main/java/dev/dmzhideout/menu/StashPacking.java \
+            src/test/java/dev/dmzhideout/menu/StashPackingSmokeTest.java \
+            src/main/java/dev/dmzhideout/menu/StashRules.java \
+            src/test/java/dev/dmzhideout/menu/StashRulesSmokeTest.java \
             src/main/java/dev/dmzhideout/menu/ScrollMath.java \
             src/main/java/dev/dmzhideout/client/TradeGridHitTest.java \
             src/test/java/dev/dmzhideout/menu/ScrollMathSmokeTest.java \
             src/test/java/dev/dmzhideout/client/TradeGridHitTestSmokeTest.java
+          java -ea -cp build/scroll-tests dev.dmzhideout.menu.StashViewGateSmokeTest
+          java -ea -cp build/scroll-tests dev.dmzhideout.menu.StashPackingSmokeTest
+          java -ea -cp build/scroll-tests dev.dmzhideout.menu.StashRulesSmokeTest
           java -ea -cp build/scroll-tests dev.dmzhideout.menu.ScrollMathSmokeTest
           java -ea -cp build/scroll-tests dev.dmzhideout.client.TradeGridHitTestSmokeTest
+      - name: Construction layout regression
+        run: |
+          mkdir -p build/construction-tests
+          javac --release 17 -d build/construction-tests src/main/java/dev/dmzhideout/construction/ConstructionLayout.java src/test/java/dev/dmzhideout/construction/ConstructionLayoutSmokeTest.java
+          java -ea -cp build/construction-tests dev.dmzhideout.construction.ConstructionLayoutSmokeTest
+      - name: Preview cell classification
+        run: |
+          mkdir -p build/preview-tests
+          javac --release 17 -d build/preview-tests src/main/java/dev/dmzhideout/construction/PreviewCell.java src/test/java/dev/dmzhideout/construction/PreviewCellSmokeTest.java
+          java -ea -cp build/preview-tests dev.dmzhideout.construction.PreviewCellSmokeTest
+      - name: Facility lifecycle policy
+        run: |
+          mkdir -p build/facility-tests
+          javac --release 17 -d build/facility-tests src/main/java/dev/dmzhideout/construction/FacilityLifecycle.java src/test/java/dev/dmzhideout/construction/FacilityLifecycleSmokeTest.java src/main/java/dev/dmzhideout/construction/ConstructionMode.java src/test/java/dev/dmzhideout/construction/ConstructionModeSmokeTest.java
+          java -ea -cp build/facility-tests dev.dmzhideout.construction.FacilityLifecycleSmokeTest
+          java -ea -cp build/facility-tests dev.dmzhideout.construction.ConstructionModeSmokeTest
+      - name: Placement transaction regression
+        run: |
+          mkdir -p build/transaction-tests
+          javac --release 17 -d build/transaction-tests src/main/java/dev/dmzhideout/construction/FacilityPlacementPolicy.java src/test/java/dev/dmzhideout/construction/FacilityPlacementPolicySmokeTest.java
+          java -ea -cp build/transaction-tests dev.dmzhideout.construction.FacilityPlacementPolicySmokeTest
+      - name: Facility level regression
+        run: |
+          mkdir -p build/level-tests
+          javac --release 17 -d build/level-tests src/main/java/dev/dmzhideout/construction/FacilityLevelRules.java src/test/java/dev/dmzhideout/construction/FacilityLevelRulesSmokeTest.java
+          java -ea -cp build/level-tests dev.dmzhideout.construction.FacilityLevelRulesSmokeTest
+      - name: Facility upgrade cost and payment plan
+        run: |
+          mkdir -p build/upgrade-tests
+          javac --release 17 -d build/upgrade-tests src/main/java/dev/dmzhideout/construction/FacilityLevelRules.java src/main/java/dev/dmzhideout/construction/FacilityUpgradeRules.java src/test/java/dev/dmzhideout/construction/FacilityUpgradeRulesSmokeTest.java
+          java -ea -cp build/upgrade-tests dev.dmzhideout.construction.FacilityUpgradeRulesSmokeTest
+      - name: Upgrade GUI confirmation policy
+        run: |
+          mkdir -p build/upgrade-ui-tests
+          javac --release 17 -d build/upgrade-ui-tests src/main/java/dev/dmzhideout/construction/UpgradePanelRules.java src/test/java/dev/dmzhideout/construction/UpgradePanelRulesSmokeTest.java
+          java -ea -cp build/upgrade-ui-tests dev.dmzhideout.construction.UpgradePanelRulesSmokeTest
+      - name: Medical recipe tier regression
+        run: |
+          mkdir -p build/med-level-tests
+          javac --release 17 -d build/med-level-tests src/main/java/dev/dmzhideout/med/MedRecipeLevels.java src/test/java/dev/dmzhideout/med/MedRecipeLevelsSmokeTest.java
+          java -ea -cp build/med-level-tests dev.dmzhideout.med.MedRecipeLevelsSmokeTest
+          python3 scripts/validate_med_levels.py
+          javac --release 17 -d build/med-level-tests src/main/java/dev/dmzhideout/med/MedDeliveryRules.java src/test/java/dev/dmzhideout/med/MedDeliveryRulesSmokeTest.java
+          java -ea -cp build/med-level-tests dev.dmzhideout.med.MedDeliveryRulesSmokeTest
+      - name: Trade and salvage level policies
+        run: |
+          mkdir -p build/service-level-tests
+          javac --release 17 -d build/service-level-tests src/main/java/dev/dmzhideout/construction/FacilityServiceLevels.java src/test/java/dev/dmzhideout/construction/FacilityServiceLevelsSmokeTest.java
+          java -ea -cp build/service-level-tests dev.dmzhideout.construction.FacilityServiceLevelsSmokeTest
+      - name: Upgrade identity and deduction regression
+        run: |
+          mkdir -p build/upgrade-hardening-tests
+          javac --release 17 -d build/upgrade-hardening-tests src/main/java/dev/dmzhideout/construction/FacilityLevelRules.java src/main/java/dev/dmzhideout/construction/FacilityUpgradeRules.java src/main/java/dev/dmzhideout/construction/UpgradePanelRules.java src/test/java/dev/dmzhideout/construction/UpgradeHardeningSmokeTest.java
+          java -ea -cp build/upgrade-hardening-tests dev.dmzhideout.construction.UpgradeHardeningSmokeTest
+      - name: Validate facility upgrade definitions
+        run: python3 scripts/validate_upgrade_data.py
+      - name: Validate construction blueprint data
+        run: python3 scripts/validate_blueprints.py
       - name: Radius, collision, and boundary visualization tests
         run: |
           mkdir -p build/pure
           javac --release 17 -d build/pure \
             src/main/java/dev/dmzhideout/zone/ZoneGeometry.java \
+            src/main/java/dev/dmzhideout/zone/CoreOwnership.java \
+            src/main/java/dev/dmzhideout/zone/CoreExpansion.java \
+            src/main/java/dev/dmzhideout/zone/CoreClaimQueue.java \
+            src/test/java/dev/dmzhideout/zone/CoreClaimQueueSmokeTest.java \
             src/main/java/dev/dmzhideout/zone/SafeZoneParticleMath.java \
             src/test/java/dev/dmzhideout/zone/ZoneGeometrySmokeTest.java \
             src/test/java/dev/dmzhideout/zone/SafeZoneParticleMathSmokeTest.java
+          java -ea -cp build/pure dev.dmzhideout.zone.CoreClaimQueueSmokeTest
           java -ea -cp build/pure dev.dmzhideout.zone.ZoneGeometrySmokeTest
           java -ea -cp build/pure dev.dmzhideout.zone.SafeZoneParticleMathSmokeTest
   forge:
@@ -52,12 +124,227 @@ jobs:
       - name: Verify optional real rig actions in the Stash screen
         run: |
           set -euo pipefail
-          JAR=build/libs/project-dmz-hideout-0.5.0.jar
+          JAR=build/libs/project-dmz-hideout-1.0.0-rc6.jar
           jar tf "$JAR" | grep -Fx 'dev/dmzhideout/client/HideoutRigBridge.class'
           grep -Fq 'HideoutRigBridge.equipCell' src/main/java/dev/dmzhideout/client/StashScreen.java
           grep -Fq 'HideoutRigBridge.swap' src/main/java/dev/dmzhideout/client/StashScreen.java
       - uses: actions/upload-artifact@v4
         with:
-          name: project-dmz-hideout-0.5.0
+          name: project-dmz-hideout-1.0.0-rc6
           path: build/libs/*.jar
           if-no-files-found: error
+
+  dedicated-server-smoke:
+    needs: forge
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: project-dmz-hideout-1.0.0-rc6
+          path: smoke-artifact
+      - name: Install disposable Forge dedicated server
+        run: |
+          mkdir -p smoke-server
+          cd smoke-server
+          curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 -o forge-installer.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-installer.jar
+          java -jar forge-installer.jar --installServer > installer-output.log 2>&1 || { tail -100 installer-output.log; exit 1; }
+      - name: Verify packaged Hideout startup, data and clean shutdown
+        run: python3 tools/server_smoke.py --server-dir smoke-server --jar smoke-artifact/project-dmz-hideout-1.0.0-rc6.jar
+      - name: Upload dedicated server evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hideout-1.0.0-rc6-dedicated-server-evidence
+          path: |
+            smoke-server/installer-output.log
+            smoke-server/hideout-smoke.log
+            smoke-server/hideout-smoke-result.json
+            smoke-server/logs/latest.log
+            smoke-server/crash-reports/
+          if-no-files-found: warn
+
+  development-client-smoke:
+    needs: forge
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.8'}
+      - name: Install software graphics and virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libopenal1 libglfw3
+      - name: Verify client checkpoint parser
+        run: python3 tools/test_client_smoke.py
+      - name: Seed isolated first-run options
+        run: |
+          mkdir -p run-client-smoke
+          test ! -e run-client-smoke/options.txt
+          test ! -e run-client-smoke/saves
+          printf '%s\n' 'version:3465' 'onboardAccessibility:false' 'narrator:0' 'guiScale:2' 'overrideWidth:1280' 'overrideHeight:720' 'renderDistance:2' 'simulationDistance:5' > run-client-smoke/options.txt
+      - name: Launch graphical development client
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+          DMZHIDEOUT_CLIENT_SMOKE: '1'
+        run: |
+          mkdir -p smoke-client
+          set +e
+          timeout --kill-after=30s 18m xvfb-run -a -s "-screen 0 1600x900x24" gradle runClient -PhideoutClientSmoke --no-daemon --max-workers=1 --stacktrace > smoke-client/client-output.log 2>&1
+          status=$?
+          set -e
+          grep -E 'HIDEOUT_CLIENT_SMOKE_(BOOT|STATE|PASS|FAIL)|HIDEOUT_GUI_SMOKE_(STAGE|DISPLAY|PASS|FAIL)|HIDEOUT_WORLD_SMOKE_(STAGE|PASS|FAIL)' smoke-client/client-output.log || true
+          tail -150 smoke-client/client-output.log
+          python3 tools/verify_client_smoke.py --log smoke-client/client-output.log --exit-code "$status" --result smoke-client/result.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: project-dmz-hideout-1.0.0-rc6
+          path: restart-artifact
+      - name: Install fresh Forge server for saved-world reload
+        run: |
+          mkdir -p smoke-restart
+          cd smoke-restart
+          curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 -o forge-installer.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-installer.jar
+          java -jar forge-installer.jar --installServer > installer-output.log 2>&1 || { tail -100 installer-output.log; exit 1; }
+      - name: Reload a copy of the exact client-generated world
+        run: python3 tools/restart_smoke.py --world run-client-smoke/saves/dmzhideout-ci-gui --server-dir smoke-restart --jar restart-artifact/project-dmz-hideout-1.0.0-rc6.jar
+      - name: Upload graphical client evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hideout-1.0.0-rc6-development-client-evidence
+          path: |
+            smoke-client/
+            smoke-restart/installer-output.log
+            smoke-restart/restart.log
+            smoke-restart/restart-result.json
+            smoke-restart/logs/latest.log
+            smoke-restart/crash-reports/
+            run-client-smoke/saves/dmzhideout-ci-gui/hideout-qa-expected.dat
+            run-client-smoke/options.txt
+            run-client-smoke/logs/latest.log
+            run-client-smoke/logs/debug.log
+            run-client-smoke/crash-reports/
+          if-no-files-found: warn
+
+  dmz-integration-smoke:
+    needs: forge
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.8'}
+      - name: Require private cross-repository artifact access
+        env:
+          DMZ_TOKEN: ${{ secrets.DMZ_CI_READ_TOKEN }}
+        run: |
+          if [ -z "$DMZ_TOKEN" ]; then
+            echo "::error::DMZ_CI_READ_TOKEN must have Actions read access to all five dependency repositories."
+            exit 1
+          fi
+      - name: Fetch pinned dependency artifacts and verify identities
+        env:
+          GH_TOKEN: ${{ secrets.DMZ_CI_READ_TOKEN }}
+        run: python3 tools/stage_integration.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: project-dmz-hideout-1.0.0-rc6
+          path: integration-artifact
+      - name: Install dedicated Forge for full MOD set
+        run: |
+          mkdir -p integration-server
+          cd integration-server
+          curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 -o forge-installer.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-installer.jar
+          java -jar forge-installer.jar --installServer > installer-output.log 2>&1 || { tail -100 installer-output.log; exit 1; }
+      - name: Packaged six-MOD dedicated server
+        run: python3 tools/server_smoke.py --server-dir integration-server --jar integration-artifact/project-dmz-hideout-1.0.0-rc6.jar --dependencies integration-deps
+      - name: Install virtual display
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libopenal1 libglfw3
+      - name: Integrated graphical client and live transactions
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          mkdir -p run-client-smoke integration-client
+          test ! -e run-client-smoke/saves
+          printf '%s\n' 'version:3465' 'onboardAccessibility:false' 'narrator:0' 'guiScale:2' 'overrideWidth:1280' 'overrideHeight:720' 'renderDistance:2' 'simulationDistance:5' > run-client-smoke/options.txt
+          set +e
+          timeout --kill-after=30s 22m xvfb-run -a -s "-screen 0 1600x900x24" gradle runClient -PhideoutClientSmoke -PhideoutIntegrationSmoke --no-daemon --max-workers=1 --stacktrace > integration-client/client.log 2>&1
+          status=$?
+          set -e
+          grep -n -E 'HIDEOUT_|Mixin apply failed|InvalidInjectionException|InjectionError|MixinTransformerError|What went wrong|Caused by:|Execution failed for task|Could not resolve|FATAL|ERROR' integration-client/client.log | tail -100 || true
+          tail -150 integration-client/client.log
+          if [ "$status" -ne 0 ]; then
+            echo "::group::Gradle failure summary"
+            sed -n '/^\* What went wrong:/,/^\* Exception is:/p' integration-client/client.log | head -100
+            echo "::endgroup::"
+          fi
+          python3 tools/verify_integration.py --log integration-client/client.log --exit-code "$status"
+      - name: Upload integration evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hideout-rc6-integration-evidence
+          path: |
+            integration-lock-result.json
+            integration-server/installer-output.log
+            integration-server/hideout-smoke.log
+            integration-server/hideout-smoke-result.json
+            integration-server/logs/latest.log
+            integration-server/crash-reports/
+            integration-client/
+            run-client-smoke/logs/latest.log
+            run-client-smoke/crash-reports/
+          if-no-files-found: warn
+
+  multiplayer-smoke:
+    needs: forge
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.8'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: project-dmz-hideout-1.0.0-rc6
+          path: multiplayer-artifact
+      - name: Install virtual graphics and dedicated Forge
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libopenal1 libglfw3
+          mkdir -p smoke-multiplayer
+          cd smoke-multiplayer
+          curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 -o forge-installer.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-installer.jar
+          java -jar forge-installer.jar --installServer > installer-output.log 2>&1 || { tail -100 installer-output.log; exit 1; }
+      - name: Two real graphical clients, shared stash and reconnect
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: python3 tools/multiplayer_smoke.py --server-dir smoke-multiplayer --jar multiplayer-artifact/project-dmz-hideout-1.0.0-rc6.jar
+      - name: Upload multiplayer evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hideout-rc6-multiplayer-evidence
+          path: |
+            smoke-multiplayer/*.log
+            smoke-multiplayer/result.json
+            smoke-multiplayer/control/
+            smoke-multiplayer/logs/latest.log
+            smoke-multiplayer/crash-reports/
+            multiplayer-clients/*/run-multiplayer-smoke/logs/latest.log
+            multiplayer-clients/*/run-multiplayer-smoke/crash-reports/
+          if-no-files-found: warn

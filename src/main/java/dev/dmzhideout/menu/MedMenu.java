@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 
 public final class MedMenu extends AbstractContainerMenu {
     private final BlockPos pos;
-    private final SimpleContainerData quote = new SimpleContainerData(2);
+    private final SimpleContainerData quote = new SimpleContainerData(3);
     private final Inventory inv;
 
     public MedMenu(int id, Inventory inv, FriendlyByteBuf buf) {
@@ -28,8 +28,11 @@ public final class MedMenu extends AbstractContainerMenu {
     public BlockPos pos() { return pos; }
     public int quote() { return (quote.get(0) & 65535) | (quote.get(1) << 16); }
 
+    public int stationTier() { return quote.get(2); }
+
     @Override public void broadcastChanges() {
         if (inv.player instanceof ServerPlayer player) {
+            quote.set(2,dev.dmzhideout.construction.FacilityLevels.operationalTier(player,pos));
             int amount=MedicalCompat.quote(player);
             quote.set(0,amount & 65535);
             quote.set(1,(amount >>> 16) & 65535);
@@ -39,7 +42,8 @@ public final class MedMenu extends AbstractContainerMenu {
         super.broadcastChanges();
     }
     @Override public boolean stillValid(Player player) {
-        return player.level().getBlockState(pos).is(HideoutBlocks.MED_STATION.get())
+        return (!(player instanceof ServerPlayer sp) || dev.dmzhideout.construction.FacilityLevels.operationalTier(sp,pos)>0)
+                && player.level().getBlockState(pos).is(HideoutBlocks.MED_STATION.get())
                 && player.distanceToSqr(pos.getX()+0.5, pos.getY()+0.5, pos.getZ()+0.5) <= 64;
     }
     @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }

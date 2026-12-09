@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "dmzhideout:simple_splint",
+  "label": "簡易添え木 / Simple Splint",
+  "required_mods": [
+    "dmzcore"
+  ],
+  "output": "dmzcore:simple_splint",
+  "count": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    },
+    {
+      "item": "minecraft:string",
+      "count": 2
+    }
+  ],
+  "category": "OTHER",
+  "craft_time": 0,
+  "minimum_station_tier": 1
+}

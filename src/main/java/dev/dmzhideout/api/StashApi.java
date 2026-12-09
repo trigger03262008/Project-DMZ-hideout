@@ -26,7 +26,9 @@ public final class StashApi {
             BlockPos pos = center.relative(dir);
             if (!level.hasChunkAt(pos)) continue;
             BlockEntity entity = level.getBlockEntity(pos);
-            if (entity instanceof StashBlockEntity stash && stash.canAccess(player))
+            if (entity instanceof StashBlockEntity stash && !stash.isRemoved()
+                    && !player.isSpectator() && stash.canAccess(player)
+                    && dev.dmzhideout.construction.FacilityOperation.canOperate(level,pos,player))
                 return pos;
         }
         return null;
@@ -37,7 +39,9 @@ public final class StashApi {
         if (level == null || pos == null || player == null || !level.hasChunkAt(pos))
             return null;
         BlockEntity be = level.getBlockEntity(pos);
-        return be instanceof StashBlockEntity stash && stash.canAccess(player) ? stash : null;
+        return be instanceof StashBlockEntity stash && !stash.isRemoved()
+                && !player.isSpectator() && stash.canAccess(player)
+                && dev.dmzhideout.construction.FacilityOperation.canOperate(level,pos,player) ? stash : null;
     }
 
     public static boolean canInsert(ServerLevel level, BlockPos pos,
@@ -92,11 +96,12 @@ public final class StashApi {
             return false;
         for (int i = 0; i < previous.size(); i++) {
             ItemStack stack = previous.get(i);
-            if (stack == null || stack.getCount() > stack.getMaxStackSize())
+            if (stack == null || stack.getCount() > stack.getMaxStackSize()
+                    || stash.isLocked(i) && !ItemStack.matches(stack, stash.storage().getStackInSlot(i)))
                 return false;
         }
         for (int i = 0; i < previous.size(); i++)
-            stash.storage().setStackInSlot(i, previous.get(i).copy());
+            if (!stash.isLocked(i)) stash.storage().setStackInSlot(i, previous.get(i).copy());
         stash.setChanged();
         return true;
     }

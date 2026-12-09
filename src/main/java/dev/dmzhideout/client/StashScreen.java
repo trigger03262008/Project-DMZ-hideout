@@ -21,10 +21,28 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
             GRAY=0xFFA0B1A9, BG=0xFF192622;
     private static final String[] CATEGORIES={"ALL","BLOCK","FOOD","GEAR","MED"};
     private EditBox search;
-    private Button filterButton;
+    private Button filterButton, shareButton, upgradeButton, compactButton, depositButton;
     private boolean scrollDrag;
     private int rigChoice;
     private int layoutSelection=-1;
+    private int acknowledgedView;
+
+    // Keep every custom action scoped to the open menu; lock additionally
+    // carries the observed view generation in the second argument.
+    private void stashRequest(Action action,String arg){
+        HideoutNetwork.request(action,menu.pos(),arg,
+                menu.containerId+":"+menu.viewEpoch(),false,false);
+    }
+    private void stashRequest(Action action){stashRequest(action,"");}
+
+    @Override protected void containerTick(){
+        super.containerTick();
+        int epoch=menu.viewEpoch();
+        if(epoch!=0 && epoch!=acknowledgedView){
+            acknowledgedView=epoch;
+            stashRequest(Action.STASH_VIEW_ACK);
+        }
+    }
 
     public StashScreen(StashMenu menu,Inventory inventory,Component title){
         super(menu,inventory,title);
@@ -38,20 +56,30 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
         search=new EditBox(font,leftPos+385,topPos+19,98,17,Component.literal("SEARCH"));
         search.setMaxLength(48);
         search.setHint(Component.literal("検索..."));
-        search.setResponder(s->HideoutNetwork.request(Action.STASH_QUERY,menu.pos(),s));
+        search.setResponder(s->stashRequest(Action.STASH_QUERY,s));
         addRenderableWidget(search);
         filterButton=addRenderableWidget(Button.builder(Component.literal("ALL"),
-                b->HideoutNetwork.request(Action.STASH_FILTER,menu.pos()))
+                b->stashRequest(Action.STASH_FILTER))
                 .bounds(leftPos+487,topPos+18,39,20).build());
         addRenderableWidget(Button.builder(Component.literal("SORT"),
-                b->HideoutNetwork.request(Action.STASH_SORT,menu.pos()))
+                b->stashRequest(Action.STASH_SORT))
                 .bounds(leftPos+529,topPos+18,39,20).build());
-        addRenderableWidget(Button.builder(Component.literal("共有切替"),
-                b->HideoutNetwork.request(Action.STASH_TOGGLE,menu.pos()))
+        shareButton=addRenderableWidget(Button.builder(Component.translatable("gui.dmzhideout.stash.share"),
+                b->stashRequest(Action.STASH_TOGGLE))
                 .bounds(leftPos+12,topPos+242,68,22).build());
-        addRenderableWidget(Button.builder(Component.literal("容量強化"),
-                b->HideoutNetwork.request(Action.STASH_UPGRADE,menu.pos()))
+        upgradeButton=addRenderableWidget(Button.builder(Component.translatable("gui.dmzhideout.stash.upgrade"),
+                b->stashRequest(Action.STASH_UPGRADE))
                 .bounds(leftPos+85,topPos+242,72,22).build());
+        compactButton=addRenderableWidget(Button.builder(Component.translatable("gui.dmzhideout.stash.compact"),
+                b->stashRequest(Action.STASH_COMPACT))
+                .bounds(leftPos+187,topPos+256,78,18)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("gui.dmzhideout.stash.compact_hint"))).build());
+        depositButton=addRenderableWidget(Button.builder(Component.translatable("gui.dmzhideout.stash.deposit"),
+                b->stashRequest(Action.STASH_DEPOSIT))
+                .bounds(leftPos+269,topPos+256,78,18)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("gui.dmzhideout.stash.deposit_hint"))).build());
     }
 
     @Override protected void renderBg(GuiGraphics g,float dt,int mx,int my){
@@ -150,6 +178,10 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
                 (menu.maxScroll()+1),385,202,GRAY,false);
         g.drawString(font,"Shift+右クリック：保護 / LOCK",385,224,GRAY,false);
         g.drawString(font,"マウスホイール・バーで上下移動",385,242,GRAY,false);
+        Component upgradeText=menu.upgradeCost()>0?
+                Component.translatable("gui.dmzhideout.stash.upgrade_cost",menu.upgradeCost()):
+                Component.translatable("gui.dmzhideout.stash.upgrade_unavailable");
+        g.drawString(font,font.plainSubstrByWidth(upgradeText.getString(),174),385,258,GRAY,false);
     }
 
     private int[] rigCandidates(){
@@ -170,7 +202,7 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
         int y=(int)Math.round(localY);
         int max=menu.maxScroll();
         int target=(int)Math.round(Math.max(0,Math.min(1,(y-61)/107D))*max);
-        HideoutNetwork.request(Action.STASH_SCROLL_TO,menu.pos(),Integer.toString(target));
+        stashRequest(Action.STASH_SCROLL_TO,Integer.toString(target));
     }
 
     @Override public boolean mouseScrolled(double mx,double my,double delta) {
@@ -183,8 +215,7 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
         if(mx>=leftPos+380 && mx<=leftPos+570 &&
                 my>=topPos+40 && my<=topPos+274){
             int n=delta>0?-3:delta<0?3:0;
-            if(n!=0)HideoutNetwork.request(Action.STASH_SCROLL,menu.pos(),
-                    Integer.toString(n));
+            if(n!=0)stashRequest(Action.STASH_SCROLL,Integer.toString(n));
             return true;
         }
         return super.mouseScrolled(mx,my,delta);
@@ -224,8 +255,7 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
         if(button==1&&hasShiftDown()&&hoveredSlot!=null){
             int index=menu.slots.indexOf(hoveredSlot);
             if(index>=0&&index<StashMenu.VISIBLE){
-                HideoutNetwork.request(Action.STASH_LOCK,menu.pos(),
-                        Integer.toString(index));
+                stashRequest(Action.STASH_LOCK,Integer.toString(index));
                 return true;
             }
         }
@@ -245,6 +275,11 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         if(filterButton!=null)filterButton.setMessage(Component.literal(
                 CATEGORIES[Math.min(CATEGORIES.length-1,Math.max(0,menu.filterIndex()))]));
+        if(shareButton!=null)shareButton.active=menu.owner();
+        if(upgradeButton!=null)upgradeButton.active=menu.canUpgrade();
+        boolean ready=menu.viewEpoch()!=0&&acknowledgedView==menu.viewEpoch()&&menu.getCarried().isEmpty();
+        if(compactButton!=null)compactButton.active=ready&&menu.owner();
+        if(depositButton!=null)depositButton.active=ready;
         renderBackground(g);
         super.render(g,mx,my,partial);
         renderTooltip(g,mx,my);

@@ -1,3 +1,31 @@
+# Hideout v0.6.2 — Stash compact and bulk deposit
+
+Owner-only Compact combines compatible unlocked stacks and packs gaps while preserving locked positions. Deposit all transfers only the 27 native main inventory slots, leaves overflow in place and synchronizes optional DMZ Inventory through its public API. Automatic insertion fills compatible stacks before empty cells. Both sides must update (facility protocol 5). See [acceptance notes](docs/HIDEOUT-v0.6.2.md).
+
+# Hideout v0.6.1 — shared Stash view synchronization
+
+Each virtualized Stash rebuild publishes a view generation. Until the client acknowledges that generation, the server rejects stale container input and resynchronizes. Lock requests carry menu ID and view generation; quick-craft cannot finish across a rebuilt view. Facility protocol 4 requires matching client/server. See [acceptance notes](docs/HIDEOUT-v0.6.1.md).
+
+# Hideout v0.6.0 — Stash upgrade and lock protection
+
+Stash capacity remains 270 slots per level, up to Lv5. The server config `stash.upgradeIronCost` defaults to 16 iron per current level (0 disables upgrades). The GUI shows cost and enables upgrades only when allowed. Locked cells reject normal and automatic insertion/extraction, and server menu mutations recheck ownership, distance and block identity. Existing registry IDs and saved items are retained. Match client and server v0.6.0 (facility channel v3). See [acceptance notes](docs/HIDEOUT-v0.6.0.md).
+
+# Hideout v0.5.4 — team ownership
+
+Joining a scoreboard team no longer revokes access to your existing personal claim. Use `/hideout status` to inspect both claims. To voluntarily transfer a personal core to your current team, stand within eight blocks of it and use `/hideout share`, then `/hideout share confirm`. The team must have no active core. This is one-way and preserves the core's tier and radius; stash sharing remains independent. See [acceptance notes](docs/HIDEOUT-v0.5.4.md).
+
+# Hideout v0.5.3 — core expansion
+
+Active cores have persisted per-claim dimensions and five tiers. Inspect with empty main hand; right-click the owned core with iron ingots (not sneaking) to upgrade using the player's main inventory. Provisional configurable base cost 32 × current tier, +4 horizontal/+2 vertical per level; creative bypasses cost. See [acceptance notes](docs/DMZ-HID-0001-v0.5.3.md).
+
+# Hideout v0.5.2 — core lifecycle and inspection
+
+Invalidate pending claims when their physical core is removed, preventing a replacement at the same coordinates from inheriting the old reservation. Empty main hand right-click inspects the exact core status without commands. See [acceptance notes](docs/DMZ-HID-0001-v0.5.2.md).
+
+# Hideout v0.5.1 — deferred core claim finalization
+
+Core claims are reserved during placement and finalized at the end of the server tick, after late event cancellations. See [implementation and acceptance notes](docs/DMZ-HID-0001-v0.5.1.md). Existing save/API compatibility is retained; runtime testing is pending.
+
 # Project DMZ: Hideout v0.4.0 — Stash rig equipment controls
 
 **v0.4.0:** the reserved **RIG** equipment box is now functional when Inventory v0.8.0 is installed; every other reserved equipment box remains locked. From the Stash UI, move a rig item into the player's real 9×3 main inventory, then **left-click RIG** to equip it (mouse wheel over RIG cycles among available rigs), **right-click RIG** to unequip, or **Shift+right-click RIG** to cancel a pending change. A clickable 9-position size strip above the real hotbar permits picking two slot types to swap, without moving the held items. Inventory validates and owns all server-side changes; Hideout has no direct dependency and never duplicates equipment.

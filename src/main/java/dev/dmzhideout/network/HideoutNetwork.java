@@ -27,7 +27,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Client sends intentions; server verifies open menu, proximity, block and owner. */
 public final class HideoutNetwork {
-    private static final String VERSION = "2";
+    // Stash container data layout changed; require matched client/server.
+    private static final String VERSION = "9";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(DMZHideout.MOD_ID, "facilities"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -37,7 +38,7 @@ public final class HideoutNetwork {
         STASH_TOGGLE, STASH_UPGRADE,
         MED_HEAL, MED_CRAFT, TRADE_QUERY, TRADE_NEXT, TRADE_PREV, TRADE_BUY, TRADE_SELL,
         TRADE_SELECT_TRADER, TRADE_SCROLL, TRADE_SCROLL_TO,
-        TRADE_BASKET_ADD, TRADE_BASKET_REMOVE, TRADE_BATCH_SELL
+        TRADE_BASKET_ADD, TRADE_BASKET_REMOVE, TRADE_BATCH_SELL, STASH_VIEW_ACK, STASH_COMPACT, STASH_DEPOSIT
     }
 
     private HideoutNetwork() { }
@@ -134,7 +135,28 @@ public final class HideoutNetwork {
                     StashBlockEntity stash = player.level().getBlockEntity(req.pos)
                             instanceof StashBlockEntity s ? s : null;
                     if (stash == null || !stash.canAccess(player)) return;
+                    String[] stamp=req.b.split(":",-1);
+                    if(stamp.length!=2)return;
+                    int epoch;
+                    try {
+                        if(Integer.parseInt(stamp[0])!=menu.containerId)return;
+                        epoch=Integer.parseInt(stamp[1]);
+                    }catch(NumberFormatException invalid){return;}
                     switch (req.action) {
+                        case STASH_VIEW_ACK -> menu.acknowledgeView(epoch);
+                        case STASH_COMPACT -> {
+                            int freed=menu.compact(player,epoch);
+                            player.displayClientMessage(freed<0?
+                                    Component.translatable("message.dmzhideout.stash.bulk_denied"):
+                                    Component.translatable("message.dmzhideout.stash.compacted",freed),true);
+                        }
+                        case STASH_DEPOSIT -> {
+                            int moved=menu.bulkDeposit(player,epoch);
+                            player.displayClientMessage(moved==-2?
+                                    Component.translatable("message.dmzhideout.stash.bulk_compat"):
+                                    moved<0?Component.translatable("message.dmzhideout.stash.bulk_denied"):
+                                    Component.translatable("message.dmzhideout.stash.deposited",moved),true);
+                        }
                         case STASH_QUERY -> menu.search(req.a);
                         case STASH_NEXT -> menu.scroll(6);
                         case STASH_PREV -> menu.scroll(-6);
@@ -150,7 +172,7 @@ public final class HideoutNetwork {
                         case STASH_LOCK -> {
                             try {
                                 int n=Integer.parseInt(req.a);
-                                menu.toggleLock(player,n);
+                                if(menu.acceptsView(epoch))menu.toggleLock(player,n);
                             }catch(NumberFormatException ignored) { }
                         }
                         case STASH_TOGGLE -> {
@@ -160,9 +182,10 @@ public final class HideoutNetwork {
                             menu.updated();
                         }
                         case STASH_UPGRADE -> {
-                            if (!stash.upgrade(player))
-                                player.displayClientMessage(Component.literal(
-                                        "アップグレードできません（鉄インゴット不足または権限なし）"),true);
+                            boolean upgraded=stash.upgrade(player);
+                            player.displayClientMessage(upgraded?
+                                    Component.translatable("message.dmzhideout.stash.upgraded",stash.tier(),stash.capacity()):
+                                    Component.translatable("message.dmzhideout.stash.upgrade_denied"),true);
                             menu.updated();
                         }
                         default -> { }
@@ -179,7 +202,7 @@ public final class HideoutNetwork {
                         if(!dev.dmzhideout.med.MedRecipes.craft(player,req.pos,req.a,
                                 req.inputStash,req.outputStash))
                             player.displayClientMessage(Component.literal(
-                                    "製造不可：素材・レシピ・収納先を確認してください"),true);
+                                    "製造不可：設備レベル・素材・レシピ・収納先を確認してください"),true);
                     }
                 } else if (player.containerMenu instanceof TradeMenu menu &&
                         menu.pos().equals(req.pos) && menu.stillValid(player)) {

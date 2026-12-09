@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "dmzhideout:ai2",
+  "label": "AI-2医療キット / AI-2",
+  "required_mods": [
+    "dmzcore"
+  ],
+  "output": "dmzcore:ai2",
+  "count": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:paper",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:string",
+      "count": 5
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 1
+    }
+  ],
+  "category": "HEAL",
+  "craft_time": 0,
+  "minimum_station_tier": 2
+}

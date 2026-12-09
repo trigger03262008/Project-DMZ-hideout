@@ -4,6 +4,11 @@ import dev.dmzhideout.DMZHideout;
 import dev.dmzhideout.config.HideoutConfig;
 import dev.dmzhideout.block.StashBlockEntity;
 import dev.dmzhideout.block.HideoutBlocks;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.server.MinecraftServer;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +34,39 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = DMZHideout.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class SafeZoneEvents {
     private SafeZoneEvents() { }
+
+    // Server-thread only. A queued event is read after Forge's entire placement
+    // dispatch (including other LOWEST subscribers) and snapshot rollback.
+    private record Placement(ServerLevel level, BlockPos pos, ServerPlayer player) { }
+    private static final Map<MinecraftServer, CoreClaimQueue<Placement>> PENDING = new HashMap<>();
+
+    private static boolean canReserve(ServerLevel level, BlockPos pos, String owner) {
+        SafeZoneSavedData data = SafeZoneSavedData.of(level);
+        CoreExpansion size = data.sizeFor(owner);
+        if (!data.canClaim(level, pos, owner, size)) return false;
+        CoreClaimQueue<Placement> queue = PENDING.get(level.getServer());
+        return queue == null || !queue.conflicts(owner, level.dimension().location().toString(),
+                pos.getX(), pos.getY(), pos.getZ(), size.horizontal(), size.vertical());
+    }
+
+    public static boolean hasPendingOwner(ServerLevel level, String owner) {
+        CoreClaimQueue<Placement> queue = PENDING.get(level.getServer());
+        return queue != null && queue.hasOwner(owner);
+    }
+
+    public static boolean canExpandPending(ServerLevel level, BlockPos pos, String owner, CoreExpansion size) {
+        CoreClaimQueue<Placement> queue = PENDING.get(level.getServer());
+        return queue == null || (!queue.hasOwner(owner) && !queue.conflicts(owner,
+                level.dimension().location().toString(), pos.getX(), pos.getY(), pos.getZ(),
+                size.horizontal(), size.vertical()));
+    }
+
+    /** Called only when a physical core is actually replaced on the server. */
+    public static void invalidateCorePlacement(ServerLevel level, BlockPos pos) {
+        CoreClaimQueue<Placement> queue = PENDING.get(level.getServer());
+        if (queue != null) queue.invalidate(level.dimension().location().toString(),
+                pos.getX(), pos.getY(), pos.getZ());
+    }
 
     private static boolean isSafe(ServerLevel world, BlockPos pos) {
         return SafeZoneSavedData.of(world).at(world, pos) != null;
@@ -69,35 +107,66 @@ public final class SafeZoneEvents {
         // Forge rolls back canceled placement snapshots and restores the item.
         if (event.getPlacedBlock().is(HideoutBlocks.HIDEOUT_CORE.get()) &&
                 event.getEntity() instanceof ServerPlayer player &&
-                !SafeZoneSavedData.of(level).canClaim(level, event.getPos(),
-                        SafeZoneSavedData.ownerKey(player))) {
+                !canReserve(level, event.getPos(), SafeZoneSavedData.ownerKey(player))) {
             player.displayClientMessage(Component.translatable(
                     "message.dmzhideout.core.overlap"), true);
             event.setCanceled(true);
         }
     }
 
-    // Commit only after ordinary protection handlers have accepted placement.
-    // setPlacedBy runs before Forge's cancellable placement event and must not
-    // mutate the authoritative claim or remove the placed block.
+    // Reserve, but do not mutate SavedData until all event handlers have run.
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerCore(BlockEvent.EntityPlaceEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) ||
+        if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel level) ||
                 !(event.getEntity() instanceof ServerPlayer player) ||
                 !event.getPlacedBlock().is(HideoutBlocks.HIDEOUT_CORE.get())) return;
-        SafeZoneSavedData data = SafeZoneSavedData.of(level);
         String owner = SafeZoneSavedData.ownerKey(player);
-        if (!data.canClaim(level, event.getPos(), owner)) {
+        BlockPos pos = event.getPos().immutable();
+        if (!canReserve(level, pos, owner)) {
             event.setCanceled(true);
             player.displayClientMessage(Component.translatable(
                     "message.dmzhideout.core.overlap"), true);
             return;
         }
-        boolean relocated = data.activeCore(player) != null;
-        data.claim(level, event.getPos(), owner);
-        player.displayClientMessage(Component.translatable(
-                relocated ? "message.dmzhideout.core.relocated" : "message.dmzhideout.core.activated",
-                HideoutConfig.horizontal(), HideoutConfig.vertical()), false);
+        CoreExpansion size = SafeZoneSavedData.of(level).sizeFor(owner);
+        PENDING.computeIfAbsent(level.getServer(), ignored -> new CoreClaimQueue<>())
+                .add(owner, level.dimension().location().toString(),
+                        pos.getX(), pos.getY(), pos.getZ(), event::isCanceled,
+                        new Placement(level, pos, player), size.horizontal(), size.vertical());
+    }
+
+    @SubscribeEvent
+    public static void finishCoreClaims(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        CoreClaimQueue<Placement> queue = PENDING.remove(event.getServer());
+        if (queue == null) return;
+        for (CoreClaimQueue.Entry<Placement> entry : queue.drainAccepted()) {
+            Placement placement = entry.payload();
+            ServerLevel level = placement.level();
+            BlockPos pos = placement.pos();
+            if (!level.hasChunkAt(pos) ||
+                    !level.getBlockState(pos).is(HideoutBlocks.HIDEOUT_CORE.get())) continue;
+            SafeZoneSavedData data = SafeZoneSavedData.of(level);
+            String owner = entry.owner();
+            // Revalidate live claims. Never remove an already placed block or
+            // consume/refund inventory here: Forge owns the original transaction.
+            if (!data.canClaim(level, pos, owner)) {
+                placement.player().displayClientMessage(Component.translatable(
+                        "message.dmzhideout.core.inactive"), true);
+                continue;
+            }
+            boolean relocated = data.activeZones().stream()
+                    .anyMatch(zone -> zone.ownerKey().equals(owner));
+            data.claim(level, pos, owner);
+            placement.player().displayClientMessage(Component.translatable(
+                    relocated ? "message.dmzhideout.core.relocated" : "message.dmzhideout.core.activated",
+                    data.sizeFor(owner).horizontal(), data.sizeFor(owner).vertical()), false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void discardPending(ServerStoppedEvent event) {
+        PENDING.remove(event.getServer());
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

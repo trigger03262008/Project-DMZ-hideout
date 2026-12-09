@@ -35,7 +35,8 @@ public final class TradeMenu extends AbstractContainerMenu {
     private final Inventory inventory;
     // scroll row, max scroll, connected Stash, quote low/high, basket line count,
     // 24 per-line quantities.
-    private final SimpleContainerData state=new SimpleContainerData(6+BASKET_VISIBLE+STASH_VISIBLE);
+    private static final int TIER_INDEX=6+BASKET_VISIBLE+STASH_VISIBLE;
+    private final SimpleContainerData state=new SimpleContainerData(TIER_INDEX+1);
     private final int[] mapped=new int[STASH_VISIBLE];
     private final ItemStackHandler clientStash=new ItemStackHandler(STASH_VISIBLE);
     private final ItemStackHandler clientBasket=new ItemStackHandler(BASKET_VISIBLE);
@@ -115,6 +116,8 @@ public final class TradeMenu extends AbstractContainerMenu {
         return v<0?-1:(long)v;
     }
     public int basketSize(){return state.get(5);}
+    public int stationTier(){return state.get(TIER_INDEX);}
+    public int basketLimit(){return dev.dmzhideout.construction.FacilityServiceLevels.basketLimit(stationTier());}
     public boolean lockedVisible(int i){
         return i>=0&&i<STASH_VISIBLE&&
                 state.get(6+BASKET_VISIBLE+i)!=0;
@@ -164,6 +167,10 @@ public final class TradeMenu extends AbstractContainerMenu {
     }
 
     public void addToBasket(ServerPlayer player,int displayed,String mode){
+        if(!stillValid(player))return;
+        int limit=dev.dmzhideout.construction.FacilityServiceLevels.basketLimit(
+                dev.dmzhideout.construction.FacilityLevels.operationalTier(player,center));
+        if(limit==0)return;
         if(displayed<0||displayed>=STASH_VISIBLE||mapped[displayed]<0||
                 selectedTrader.isBlank())return;
         StashBlockEntity stash=selectedStash();
@@ -191,7 +198,10 @@ public final class TradeMenu extends AbstractContainerMenu {
             SaleLine old=basket.get(existing);
             basket.set(existing,new SaleLine(offer,item,old.count()+adding,old.preview()));
         } else {
-            if(basket.size()>=BASKET_VISIBLE)return;
+            if(basket.size()>=limit){
+                player.displayClientMessage(Component.translatable("message.dmzhideout.trade.basket_limit",limit),true);
+                return;
+            }
             basket.add(new SaleLine(offer,item,adding,stack.copy()));
         }
         if(TradingCompat.quoteBasket(player,center,selectedTrader,encodedBasket())<0){
@@ -212,7 +222,7 @@ public final class TradeMenu extends AbstractContainerMenu {
     }
 
     public boolean confirmSale(ServerPlayer player){
-        if(selectedTrader.isBlank()||basket.isEmpty())return false;
+        if(!stillValid(player)||selectedTrader.isBlank()||basket.isEmpty())return false;
         long result=TradingCompat.sellBasket(player,center,selectedTrader,encodedBasket());
         if(result<=0){
             refresh();
@@ -246,6 +256,8 @@ public final class TradeMenu extends AbstractContainerMenu {
             state.set(6+BASKET_VISIBLE+i,stash!=null&&
                     mapped[i]>=0&&stash.isLocked(mapped[i])?1:0);
         }
+        if(inventory.player instanceof ServerPlayer player)
+            state.set(TIER_INDEX,dev.dmzhideout.construction.FacilityLevels.operationalTier(player,center));
         state.set(0,scrollRow);
         state.set(1,maxScroll);
         state.set(2,stash==null?0:1);
@@ -263,12 +275,15 @@ public final class TradeMenu extends AbstractContainerMenu {
     }
     @Override public void broadcastChanges(){
         StashBlockEntity stash=selectedStash();
-        if(inventory.player instanceof ServerPlayer &&
-                (stash==null?-1:stash.revision())!=revision)refresh();
+        if(inventory.player instanceof ServerPlayer player) {
+            int tier=dev.dmzhideout.construction.FacilityLevels.operationalTier(player,center);
+            if(tier!=stationTier() || (stash==null?-1:stash.revision())!=revision)refresh();
+        }
         super.broadcastChanges();
     }
     @Override public boolean stillValid(Player player){
-        return player.level().getBlockState(center).is(HideoutBlocks.TRADING_CENTER.get())
+        return (!(player instanceof ServerPlayer sp) || dev.dmzhideout.construction.FacilityLevels.operationalTier(sp,center)>0)
+                && player.level().getBlockState(center).is(HideoutBlocks.TRADING_CENTER.get())
                 &&player.distanceToSqr(center.getX()+.5D,center.getY()+.5D,
                         center.getZ()+.5D)<=64D;
     }

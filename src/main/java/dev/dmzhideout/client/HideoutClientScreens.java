@@ -12,13 +12,17 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=DMZHideout.MOD_ID,
         bus=Mod.EventBusSubscriber.Bus.MOD, value=Dist.CLIENT)
 public final class HideoutClientScreens {
+    private static volatile boolean registered;
     private HideoutClientScreens() { }
+    static boolean registeredForSmoke(){return registered;}
 
     @SubscribeEvent public static void register(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             MenuScreens.register(HideoutBlocks.STASH_MENU.get(), StashScreen::new);
             MenuScreens.register(HideoutBlocks.MED_MENU.get(), MedScreen::new);
             MenuScreens.register(HideoutBlocks.TRADE_MENU.get(), TradeScreen::new);
+            MenuScreens.register(HideoutBlocks.UPGRADE_MENU.get(), FacilityUpgradeScreen::new);
+            registered=true;
         });
     }
 }

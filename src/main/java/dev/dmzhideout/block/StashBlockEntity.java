@@ -1,6 +1,12 @@
 package dev.dmzhideout.block;
 
 import dev.dmzhideout.menu.StashMenu;
+import dev.dmzhideout.menu.StashRules;
+import dev.dmzhideout.menu.StashPacking;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraftforge.items.ItemHandlerHelper;
+import dev.dmzhideout.config.HideoutConfig;
 import java.util.UUID;
 import java.util.Set;
 import java.util.HashSet;
@@ -30,6 +36,21 @@ public final class StashBlockEntity extends BlockEntity implements MenuProvider 
     private final Set<Integer> locked = new HashSet<>();
     private int revision;
     public int revision() { return revision; }
+    public void markStorageChanged() { revision++; setChanged(); }
+
+    public int nextUpgradeCost() {
+        return StashRules.upgradeCost(tier, MAX_LEVEL, HideoutConfig.STASH_UPGRADE_IRON_COST.get());
+    }
+    public int availableIron(ServerPlayer player) {
+        int available = 0;
+        for (ItemStack stack : player.getInventory().items)
+            if (stack.is(Items.IRON_INGOT)) available += stack.getCount();
+        return available;
+    }
+    public boolean canUpgrade(ServerPlayer player) {
+        return StashRules.canUpgrade(isOwner(player), player.isSpectator(),
+                player.getAbilities().instabuild, nextUpgradeCost(), availableIron(player));
+    }
     private UUID owner;
     private String team = "";
     private boolean shared;
@@ -57,7 +78,7 @@ public final class StashBlockEntity extends BlockEntity implements MenuProvider 
 
     /** Locked slots cannot be withdrawn or sold until a member unlocks them. */
     public boolean toggleLock(ServerPlayer player, int slot) {
-        if (!canAccess(player) || slot < 0 || slot >= capacity() ||
+        if (player.isSpectator() || !canAccess(player) || slot < 0 || slot >= capacity() ||
                 storage.getStackInSlot(slot).isEmpty()) return false;
         if (!locked.add(slot)) locked.remove(slot);
         revision++;
@@ -86,7 +107,7 @@ public final class StashBlockEntity extends BlockEntity implements MenuProvider 
     }
 
     public boolean toggleShared(ServerPlayer player) {
-        if (!isOwner(player)) return false;
+        if (!isOwner(player) || player.isSpectator()) return false;
         if (!shared) {
             if (player.getTeam() == null) return false;
             team = player.getTeam().getName();
@@ -95,18 +116,14 @@ public final class StashBlockEntity extends BlockEntity implements MenuProvider 
             shared = false;
             team = "";
         }
-        setChanged();
+        markStorageChanged();
         return true;
     }
 
     /** An intentionally simple, standalone upgrade path: no PDA or Loot needed. */
     public boolean upgrade(ServerPlayer player) {
-        if (!isOwner(player) || tier >= MAX_LEVEL) return false;
-        int cost = tier * 16;
-        int available = 0;
-        for (ItemStack stack : player.getInventory().items)
-            if (stack.is(Items.IRON_INGOT)) available += stack.getCount();
-        if (!player.getAbilities().instabuild && available < cost) return false;
+        if (!canUpgrade(player)) return false;
+        int cost = nextUpgradeCost();
         if (!player.getAbilities().instabuild) {
             for (ItemStack stack : player.getInventory().items) {
                 if (!stack.is(Items.IRON_INGOT)) continue;
@@ -118,22 +135,65 @@ public final class StashBlockEntity extends BlockEntity implements MenuProvider 
             player.getInventory().setChanged();
         }
         tier++;
-        setChanged();
+        markStorageChanged();
         return true;
     }
 
-    /** Simulate against a separate handler first, then commit on server thread. */
+    /** Simulate or commit on the server thread, never insert into locked slots. */
     public ItemStack insert(ItemStack original, boolean simulate) {
         if (original.isEmpty()) return ItemStack.EMPTY;
-        ItemStackHandler target = storage;
-        if (simulate) {
-            target = new ItemStackHandler(MAX_SLOTS);
-            target.deserializeNBT(storage.serializeNBT());
-        }
         ItemStack remaining = original.copy();
-        for (int i = 0; i < capacity() && !remaining.isEmpty(); i++)
-            remaining = target.insertItem(i, remaining, false);
+        // Each slot is visited once. Forge simulation does not mutate that slot;
+        // no serialized clone is necessary. Locked slots are read-only.
+        // Fill compatible existing stacks before using empty cells.
+        // Both passes are disjoint; simulation visits the same targets as commit.
+        for (int pass=0;pass<2 && !remaining.isEmpty();pass++) {
+            for (int i=0;i<capacity() && !remaining.isEmpty();i++) {
+                if (!StashRules.writable(i,capacity(),isLocked(i),true)) continue;
+                boolean empty=storage.getStackInSlot(i).isEmpty();
+                if (empty != (pass==1)) continue;
+                remaining=storage.insertItem(i,remaining,simulate);
+            }
+        }
         return remaining;
+    }
+
+    /** Owner-only physical compaction; build the entire plan before committing. */
+    public int compact(ServerPlayer player) {
+        if(!isOwner(player)||player.isSpectator()||isRemoved())return -1;
+        List<ItemStack> before=new ArrayList<>(capacity());
+        for(int i=0;i<capacity();i++)before.add(storage.getStackInSlot(i).copy());
+        var plan=StashPacking.compact(before,this::isLocked,new StashPacking.Ops<ItemStack>(){
+            public boolean empty(ItemStack s){return s.isEmpty();}
+            public int count(ItemStack s){return s.getCount();}
+            public int limit(ItemStack s){return Math.min(64,s.getMaxStackSize());}
+            public boolean compatible(ItemStack a,ItemStack b){
+                return ItemHandlerHelper.canItemStacksStack(a,b) && identity(a).equals(identity(b));
+            }
+            private CompoundTag identity(ItemStack s){
+                CompoundTag nbt=s.save(new CompoundTag());
+                nbt.remove("Count");
+                return nbt;
+            }
+            public ItemStack withCount(ItemStack s,int n){
+                ItemStack copy=s.copy();copy.setCount(n);return copy;
+            }
+            public ItemStack emptyStack(){return ItemStack.EMPTY;}
+        });
+        int oldUsed=0,newUsed=0;
+        for(int i=0;i<capacity();i++){
+            if(!before.get(i).isEmpty())oldUsed++;
+            if(!plan.get(i).isEmpty())newUsed++;
+            if(!isLocked(i)&&!sameStoredStack(before.get(i),plan.get(i)))
+                storage.setStackInSlot(i,plan.get(i).copy());
+        }
+        return oldUsed-newUsed;
+    }
+
+    private static boolean sameStoredStack(ItemStack a,ItemStack b){
+        if(a.isEmpty()&&b.isEmpty())return true;
+        return a.getCount()==b.getCount() && ItemHandlerHelper.canItemStacksStack(a,b)
+                && a.save(new CompoundTag()).equals(b.save(new CompoundTag()));
     }
 
     public int countMatching(Predicate<ItemStack> matcher) {
@@ -180,8 +240,16 @@ public final class StashBlockEntity extends BlockEntity implements MenuProvider 
         for (int n : tag.getIntArray("Locked")) {
             if (n >= 0 && n < capacity()) locked.add(n);
         }
-        if (tag.contains("Items", net.minecraft.nbt.Tag.TAG_COMPOUND))
-            storage.deserializeNBT(tag.getCompound("Items"));
+        if (tag.contains("Items", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            // Older handlers can have stored only their then-visible capacity.
+            // Forge deserializeNBT adopts Size; normalize smaller sizes before loading.
+            // Never truncate a larger incoming handler, even if some cells are hidden.
+            CompoundTag items=tag.getCompound("Items").copy();
+            if(items.getInt("Size")<MAX_SLOTS) items.putInt("Size",MAX_SLOTS);
+            storage.deserializeNBT(items);
+        } else {
+            storage.setSize(MAX_SLOTS);
+        }
     }
 
     @Override

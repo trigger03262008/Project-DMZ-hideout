@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "dmzhideout:aluminum_splint",
+  "label": "アルミスプリント / Aluminum Splint",
+  "required_mods": [
+    "dmzcore"
+  ],
+  "output": "dmzcore:aluminum_splint",
+  "count": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    },
+    {
+      "item": "minecraft:string",
+      "count": 4
+    }
+  ],
+  "category": "OTHER",
+  "craft_time": 0,
+  "minimum_station_tier": 2
+}

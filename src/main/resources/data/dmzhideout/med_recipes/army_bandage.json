@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "dmzhideout:army_bandage",
+  "label": "軍用包帯 / Army Bandage",
+  "required_mods": [
+    "dmzcore"
+  ],
+  "output": "dmzcore:army_bandage",
+  "count": 1,
+  "ingredients": [
+    {
+      "item": "minecraft:string",
+      "count": 5
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 2
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 1
+    }
+  ],
+  "category": "BLEED",
+  "craft_time": 0,
+  "minimum_station_tier": 2
+}

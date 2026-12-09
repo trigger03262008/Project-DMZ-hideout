@@ -5,10 +5,16 @@ import net.minecraftforge.common.ForgeConfigSpec;
 /** A core's zone is a horizontal cylinder with finite vertical extent. */
 public final class HideoutConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.BooleanValue REQUIRE_CONSTRUCTION_PLACEMENT;
+    public static final ForgeConfigSpec.BooleanValue REQUIRE_REGISTERED_OPERATION;
     public static final ForgeConfigSpec.IntValue HORIZONTAL_RADIUS;
     public static final ForgeConfigSpec.IntValue VERTICAL_RADIUS;
+    public static final ForgeConfigSpec.IntValue EXPANSION_HORIZONTAL_STEP;
+    public static final ForgeConfigSpec.IntValue EXPANSION_VERTICAL_STEP;
+    public static final ForgeConfigSpec.IntValue EXPANSION_IRON_COST;
     public static final ForgeConfigSpec.BooleanValue PREVENT_FOREIGN_INTERACTION;
     public static final ForgeConfigSpec.BooleanValue PROTECT_FROM_DAMAGE;
+    public static final ForgeConfigSpec.IntValue STASH_UPGRADE_IRON_COST;
     public static final ForgeConfigSpec.BooleanValue SHOW_BOUNDARY_PARTICLES;
     public static final ForgeConfigSpec.IntValue PARTICLE_INTERVAL_TICKS;
     public static final ForgeConfigSpec.IntValue PARTICLE_RING_POINTS;
@@ -21,10 +27,32 @@ public final class HideoutConfig {
                 .defineInRange("horizontalRadius", 12, 3, 64);
         VERTICAL_RADIUS = b.comment("Blocks above and below Hideout Core")
                 .defineInRange("verticalRadius", 12, 3, 64);
+        EXPANSION_HORIZONTAL_STEP = b.comment("Horizontal radius added per upgrade (new upgrades only)")
+                .defineInRange("expansionHorizontalStep", 4, 1, 16);
+        EXPANSION_VERTICAL_STEP = b.comment("Vertical radius added per upgrade (new upgrades only)")
+                .defineInRange("expansionVerticalStep", 2, 1, 16);
+        EXPANSION_IRON_COST = b.comment("Provisional iron ingot cost multiplied by current tier; 0 disables upgrades")
+                .defineInRange("expansionIronCost", 32, 0, 256);
         PREVENT_FOREIGN_INTERACTION = b.comment("Deny containers, doors and machines to outsiders")
                 .define("protectInteractions", true);
         PROTECT_FROM_DAMAGE = b.comment("Players in the core zone are immune to incoming damage")
                 .define("invulnerablePlayers", true);
+        b.pop();
+
+        b.push("stash");
+        STASH_UPGRADE_IRON_COST = b.comment("Iron ingots per current stash tier. Zero disables capacity upgrades.")
+                .defineInRange("upgradeIronCost", 16, 0, 256);
+        b.pop();
+
+        b.push("construction");
+        REQUIRE_CONSTRUCTION_PLACEMENT = b.comment(
+                "Require the construction hammer and a valid blueprint for new facility placement.",
+                "Existing facilities are not converted automatically. Commands and external world editors may bypass placement events.")
+                .define("requireConstructionForPlacement", false);
+        REQUIRE_REGISTERED_OPERATION = b.comment(
+                "Require existing facilities to be enrolled before use or linked Stash access.",
+                "Direct Stash access remains available for recovery. Sneak-right-click with the hammer to register.")
+                .define("requireRegistrationForOperation", false);
         b.pop();
 
         b.push("visualization");

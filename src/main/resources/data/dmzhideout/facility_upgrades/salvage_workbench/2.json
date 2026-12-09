@@ -1,0 +1,38 @@
+{
+  "enabled": true,
+  "minimum_core_tier": 2,
+  "profiles": [
+    {
+      "required_mods": [
+        "dmzloot"
+      ],
+      "materials": [
+        {
+          "item": "dmzloot:scrap_iron",
+          "count": 20
+        },
+        {
+          "item": "dmzloot:bolt",
+          "count": 8
+        },
+        {
+          "item": "dmzloot:metal_pipe",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "required_mods": [],
+      "materials": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 16
+        },
+        {
+          "item": "minecraft:coal",
+          "count": 8
+        }
+      ]
+    }
+  ]
+}
