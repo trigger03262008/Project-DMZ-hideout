@@ -24,7 +24,14 @@ minecraft {
                 workingDirectory project.file('run-client-smoke')
                 args '--width', '1280', '--height', '720'
                 property 'dmzhideout.clientSmoke', 'true'
-                if (project.hasProperty('hideoutIntegrationSmoke')) property 'dmzhideout.integrationSmoke', 'true'
+                if (project.hasProperty('hideoutIntegrationSmoke')) {
+                    property 'dmzhideout.integrationSmoke', 'true'
+                    // The dependency's production Mixin refmap still refers to SRG
+                    // names after fg.deobf remaps its bytecode. Remap refmaps at
+                    // launch to the official development mappings, never disable mixins.
+                    property 'mixin.env.remapRefMap', 'true'
+                    property 'mixin.env.refMapRemappingFile', project.layout.buildDirectory.file('createSrgToMcp/output.srg').get().asFile.absolutePath
+                }
                 property 'dmzhideout.clientSmokeDirectory', project.file('run-client-smoke').absolutePath
             }
         }
@@ -50,3 +57,17 @@ tasks.named('processResources', ProcessResources).configure {
 }
 tasks.named('jar', Jar).configure { finalizedBy 'reobfJar' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+if (project.hasProperty('hideoutIntegrationSmoke')) {
+    tasks.matching { it.name == 'runClient' }.configureEach {
+        dependsOn 'createSrgToMcp'
+        doFirst {
+            def mapping = project.layout.buildDirectory.file('createSrgToMcp/output.srg').get().asFile
+            if (!mapping.isFile() || mapping.length() == 0)
+                throw new GradleException("Missing SRG-to-development Mixin mapping: " + mapping)
+            if (!mapping.text.contains('m_150399_'))
+                throw new GradleException("SRG mapping does not include Inventory container injection")
+            logger.lifecycle("HIDEOUT_QA_MIXIN_MAPPING_READY " + mapping)
+        }
+    }
+}

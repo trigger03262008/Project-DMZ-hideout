@@ -280,7 +280,13 @@ jobs:
           timeout --kill-after=30s 22m xvfb-run -a -s "-screen 0 1600x900x24" gradle runClient -PhideoutClientSmoke -PhideoutIntegrationSmoke --no-daemon --max-workers=1 --stacktrace > integration-client/client.log 2>&1
           status=$?
           set -e
+          grep -n -E 'HIDEOUT_|Mixin apply failed|InvalidInjectionException|InjectionError|MixinTransformerError|What went wrong|Caused by:|Execution failed for task|Could not resolve|FATAL|ERROR' integration-client/client.log | tail -100 || true
           tail -150 integration-client/client.log
+          if [ "$status" -ne 0 ]; then
+            echo "::group::Gradle failure summary"
+            sed -n '/^\* What went wrong:/,/^\* Exception is:/p' integration-client/client.log | head -100
+            echo "::endgroup::"
+          fi
           python3 tools/verify_integration.py --log integration-client/client.log --exit-code "$status"
       - name: Upload integration evidence
         if: always()
