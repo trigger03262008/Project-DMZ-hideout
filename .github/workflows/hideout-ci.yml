@@ -80,6 +80,8 @@ jobs:
           javac --release 17 -d build/med-level-tests src/main/java/dev/dmzhideout/med/MedRecipeLevels.java src/test/java/dev/dmzhideout/med/MedRecipeLevelsSmokeTest.java
           java -ea -cp build/med-level-tests dev.dmzhideout.med.MedRecipeLevelsSmokeTest
           python3 scripts/validate_med_levels.py
+          javac --release 17 -d build/med-level-tests src/main/java/dev/dmzhideout/med/MedDeliveryRules.java src/test/java/dev/dmzhideout/med/MedDeliveryRulesSmokeTest.java
+          java -ea -cp build/med-level-tests dev.dmzhideout.med.MedDeliveryRulesSmokeTest
       - name: Trade and salvage level policies
         run: |
           mkdir -p build/service-level-tests

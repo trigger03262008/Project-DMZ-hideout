@@ -152,6 +152,24 @@ public final class MedRecipes {
         return counts;
     }
 
+    private static int outputCount(ServerPlayer player,ItemStack output) {
+        int count=0;
+        for(ItemStack stack:player.getInventory().items)
+            if(ItemStack.isSameItemSameTags(stack,output))count+=stack.getCount();
+        ItemStack offhand=player.getOffhandItem();
+        if(ItemStack.isSameItemSameTags(offhand,output))count+=offhand.getCount();
+        return count;
+    }
+
+    private static boolean tryStash(ServerPlayer player,BlockPos stash,ItemStack output) {
+        if(stash==null || !StashApi.canInsert(player.serverLevel(),stash,player,output))return false;
+        // A failed commit after a successful simulation is ambiguous. Let the
+        // enclosing transaction restore both sources rather than try another.
+        if(!StashApi.insert(player.serverLevel(),stash,player,output))
+            throw new IllegalStateException("Stash output commit refused");
+        return true;
+    }
+
     /**
      * Instant crafting: locked Stash stock is excluded. Materials come from
      * the adjacent Stash FIRST, then the player's vanilla inventory. The
@@ -180,6 +198,7 @@ public final class MedRecipes {
                 if(stack.is(ingredient))fromPlayer+=stack.getCount();
             if(fromStash+fromPlayer<ing.count())return false;
         }
+        ItemStack offhandBefore=player.getOffhandItem().copy();
         List<ItemStack> playerBefore=new ArrayList<>();
         player.getInventory().items.forEach(stack->playerBefore.add(stack.copy()));
         List<ItemStack> stashBefore=stash==null?List.of():
@@ -214,13 +233,20 @@ public final class MedRecipes {
                 if(need>0)throw new IllegalStateException("Insufficient inputs after preflight");
             }
             player.getInventory().setChanged();
-            boolean delivered=false;
-            if(outputStashFirst && stash!=null)
-                delivered=StashApi.insert(player.serverLevel(),stash,player,output);
-            if(!delivered)delivered=player.getInventory().add(output.copy());
-            if(!delivered && !outputStashFirst && stash!=null)
-                delivered=StashApi.insert(player.serverLevel(),stash,player,output);
-            if(!delivered)throw new IllegalStateException("Both output destinations full");
+            // Inventory.add's boolean only means SOME progress. Inventory's
+            // grid mixin has the same contract. Never discard or resend a full
+            // output after a partial insertion; preserve the exact remainder.
+            if(!(outputStashFirst && tryStash(player,stash,output))) {
+                ItemStack remaining=output.copy();
+                int beforeDelivery=outputCount(player,output);
+                player.getInventory().add(remaining);
+                int actual=outputCount(player,output)-beforeDelivery;
+                int left=MedDeliveryRules.remaining(output.getCount(),actual,remaining.getCount());
+                if(left<0)throw new IllegalStateException("Output intake count mismatch");
+                if(left>0 && !tryStash(player,stash,remaining))
+                    throw new IllegalStateException("Both output destinations full");
+            }
+            player.getInventory().setChanged();
             player.displayClientMessage(Component.literal("医療品を製造しました："+
                     recipe.label()),true);
             HideoutNetwork.sendMedStock(player,center);
@@ -231,6 +257,8 @@ public final class MedRecipes {
                 LOG.error("CRITICAL: Med Station Stash rollback failed at {}",stash);
             for(int i=0;i<playerBefore.size();i++)
                 player.getInventory().items.set(i,playerBefore.get(i).copy());
+            if(!ItemStack.matches(offhandBefore,player.getOffhandItem()))
+                player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,offhandBefore.copy());
             player.getInventory().setChanged();
             LOG.error("Med Station crafting transaction rolled back: {}",recipeId,error);
             return false;

@@ -85,6 +85,22 @@ final class HideoutIntegrationSmoke {
         require(count(stash,bandage)==1&&count(stash,Items.STRING)==0&&count(stash,Items.PAPER)==0,"craft exact stock");
         require(!MedRecipes.craft(p,med,"dmzhideout:bandage",true,true)&&count(stash,bandage)==1,"no duplicate craft");
         require(!MedRecipes.craft(p,med,"dmzhideout:ifak",true,true),"locked tier");
+        // Neither output destination has room, even after material deductions.
+        // Restore the normal integration fixture only after verifying rollback.
+        var playerItems=p.getInventory().save(new net.minecraft.nbt.ListTag());
+        var stashItems=stash.storage().serializeNBT();
+        for(int i=0;i<stash.capacity();i++)stash.storage().setStackInSlot(i,new ItemStack(Items.COBBLESTONE,64));
+        stash.storage().setStackInSlot(0,new ItemStack(Items.STRING,3));
+        stash.storage().setStackInSlot(1,new ItemStack(Items.PAPER,2));
+        for(int i=0;i<p.getInventory().items.size();i++)p.getInventory().setItem(i,new ItemStack(Items.COBBLESTONE,64));
+        var fullPlayer=p.getInventory().save(new net.minecraft.nbt.ListTag());
+        var fullStash=stash.storage().serializeNBT();
+        require(!MedRecipes.craft(p,med,"dmzhideout:bandage",true,false),"full destinations rejected");
+        require(fullPlayer.equals(p.getInventory().save(new net.minecraft.nbt.ListTag()))
+                && fullStash.equals(stash.storage().serializeNBT()),"full destinations exact rollback");
+        p.getInventory().load(playerItems);p.getInventory().setChanged();
+        stash.storage().deserializeNBT(stashItems);stash.setChanged();
+        LogUtils.getLogger().info("HIDEOUT_INTEGRATION_MED_ROLLBACK_PASS");
         call("dev.dmzcore.api.HealthIntegrationApi","applyMetabolicDamage",new Class<?>[]{ServerPlayer.class,double.class},p,5.0);
         int quote=MedicalCompat.quote(p);require(quote>0,"injury quote");
         long cash=balance(p);
