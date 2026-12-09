@@ -25,21 +25,31 @@ def main():
         game=folder/"run-multiplayer-smoke";game.mkdir()
         (game/"options.txt").write_text("version:3465\nonboardAccessibility:false\nnarrator:0\nguiScale:2\noverrideWidth:1280\noverrideHeight:720\nrenderDistance:2\nsimulationDistance:5\n")
     archive.unlink()
-    result={"jar_sha256":hashlib.sha256(jar.read_bytes()).hexdigest(),"server":False,"owner":False,"guest":False,"clean_exit":False,"result":"FAIL"}
+    result={"jar_sha256":hashlib.sha256(jar.read_bytes()).hexdigest(),"owner_assets":False,"guest_assets":False,"server":False,"owner":False,"guest":False,"clean_exit":False,"result":"FAIL"}
     processes=[];handles=[]
     try:
         log=root/"server.log";writer=log.open("w");handles.append(writer)
         server=subprocess.Popen(["java","-Xms256M","-Xmx1536M","-Ddmzhideout.multiplayerSmoke=true","@"+str(launch.relative_to(root)),"nogui"],cwd=root,stdin=subprocess.PIPE,stdout=writer,stderr=subprocess.STDOUT,text=True,start_new_session=True)
         processes.append(server)
         with log.open(errors="replace") as reader:wait_for(server,reader,[READY],240)
-        # Warm the remap/build caches once before starting both independent game processes.
+        # ForgeGradle's downloadAssets uses a shared Gradle user-home cache.
+        # Complete and validate both preparations serially before concurrent JVMs.
+        # Retry only the asset task, never gameplay failures.
         for role in ("owner","guest"):
             out=(root/(role+"-prepare.log")).open("w");handles.append(out)
             subprocess.run(["gradle","classes","--no-daemon","--max-workers=1"],cwd=clients/role,stdout=out,stderr=subprocess.STDOUT,check=True,timeout=420)
+            for attempt in range(1,4):
+                out.write(f"\n=== {role} downloadAssets attempt {attempt} ===\n");out.flush()
+                status=subprocess.run(["gradle","downloadAssets","--no-daemon","--max-workers=1","--stacktrace"],cwd=clients/role,stdout=out,stderr=subprocess.STDOUT,timeout=240).returncode
+                if status==0:break
+                if attempt==3:raise RuntimeError(role+" asset preparation failed")
+                time.sleep(5*attempt)
+            result[role+"_assets"]=True
+        print("HIDEOUT_MULTIPLAYER_ASSETS_READY owner=ok guest=ok",flush=True)
         roles={}
         for role,display in (("owner","90"),("guest","91")):
             out=(root/(role+".log")).open("w");handles.append(out)
-            proc=subprocess.Popen(["xvfb-run","-n",display,"-s","-screen 0 1600x900x24","gradle","runClient","-PhideoutMultiplayerRole="+role,"-PhideoutMultiplayerControl="+str(control),"--no-daemon","--max-workers=1"],cwd=clients/role,stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
+            proc=subprocess.Popen(["xvfb-run","-n",display,"-s","-screen 0 1600x900x24","gradle","runClient","-x","downloadAssets","-PhideoutMultiplayerRole="+role,"-PhideoutMultiplayerControl="+str(control),"--no-daemon","--max-workers=1"],cwd=clients/role,stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
             processes.append(proc);roles[role]=proc
         deadline=time.monotonic()+900
         marker="HIDEOUT_MULTIPLAYER_SMOKE_PASS private=ok shared=ok stale=ok race=ok reconnect=ok revoked=ok"
@@ -55,7 +65,7 @@ def main():
         result["server"]=True
         for role in roles:
             result[role]="HIDEOUT_MULTIPLAYER_CLIENT_PASS "+role in (root/(role+".log")).read_text(errors="replace")
-        if not all(result[k] for k in ("server","owner","guest")):raise RuntimeError("missing client markers")
+        if not all(result[k] for k in ("owner_assets","guest_assets","server","owner","guest")):raise RuntimeError("missing client markers")
         server.stdin.write("stop\n");server.stdin.flush()
         if server.wait(timeout=90)!=0 or not (root/"world/level.dat").is_file():raise RuntimeError("server did not save cleanly")
         result["clean_exit"]=True;result["result"]="PASS"
