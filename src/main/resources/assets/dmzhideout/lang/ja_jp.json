@@ -103,5 +103,7 @@
   "message.dmzhideout.power.invalid_fuel": "容器を残さない固体燃料を使用してください。",
   "message.dmzhideout.power.full_fuel": "燃料バッファが満杯です。",
   "message.dmzhideout.power.generator_status": "発電機：%s / %s FE | 残り燃料：%s tick",
-  "message.dmzhideout.power.battery_status": "蓄電池：%s / %s FE"
+  "message.dmzhideout.power.battery_status": "蓄電池：%s / %s FE",
+  "message.dmzhideout.power.insufficient": "設備の電力不足：%s / %s FE",
+  "message.dmzhideout.power.facility": "設備電力：%s / %s FE"
 }

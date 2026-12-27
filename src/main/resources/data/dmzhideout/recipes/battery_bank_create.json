@@ -1,0 +1,44 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "create:andesite_alloy"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "create:cogwheel"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "ICI",
+          "CRC",
+          "ICI"
+        ],
+        "key": {
+          "I": {
+            "item": "create:andesite_alloy"
+          },
+          "C": {
+            "item": "create:cogwheel"
+          },
+          "R": {
+            "item": "minecraft:redstone_block"
+          }
+        },
+        "result": {
+          "item": "dmzhideout:battery_bank",
+          "count": 1
+        }
+      }
+    }
+  ]
+}

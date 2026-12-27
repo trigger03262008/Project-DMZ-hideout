@@ -87,6 +87,11 @@ public final class HideoutBlocks {
             ENTITIES.register("battery_bank", () -> BlockEntityType.Builder.of(
                     (pos,state)->new PowerBlockEntity(pos,state,false),BATTERY.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<PoweredFacilityBlockEntity>> SALVAGE_POWER_ENTITY =
+            ENTITIES.register("salvage_workbench", () -> BlockEntityType.Builder.of(
+                    SalvageWorkbenchBlock::newPoweredEntity,
+                    SALVAGE_WORKBENCH.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<StashBlockEntity>> STASH_ENTITY =
             ENTITIES.register("stash", () -> BlockEntityType.Builder.of(
                     StashBlockEntity::new, STASH.get()).build(null));

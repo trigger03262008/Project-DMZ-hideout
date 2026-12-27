@@ -1,0 +1,47 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "immersiveengineering:component_iron"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "immersiveengineering:wirecoil_copper"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "IRI",
+          "IFI",
+          "ICI"
+        ],
+        "key": {
+          "I": {
+            "item": "immersiveengineering:component_iron"
+          },
+          "R": {
+            "item": "immersiveengineering:wirecoil_copper"
+          },
+          "F": {
+            "item": "minecraft:furnace"
+          },
+          "C": {
+            "item": "minecraft:copper_ingot"
+          }
+        },
+        "result": {
+          "item": "dmzhideout:solid_fuel_generator",
+          "count": 1
+        }
+      }
+    }
+  ]
+}

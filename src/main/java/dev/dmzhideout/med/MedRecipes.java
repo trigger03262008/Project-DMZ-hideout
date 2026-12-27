@@ -203,6 +203,9 @@ public final class MedRecipes {
         player.getInventory().items.forEach(stack->playerBefore.add(stack.copy()));
         List<ItemStack> stashBefore=stash==null?List.of():
                 StashApi.snapshot(player.serverLevel(),stash,player);
+        var energy=dev.dmzhideout.power.FacilityPower.reserve(player,center,
+                dev.dmzhideout.power.FacilityPower.Operation.MED_CRAFT);
+        if(energy==null)return false;
         try{
             for(Ingredient ing:recipe.ingredients()){
                 Item ingredient=known(ing.itemId());
@@ -250,18 +253,21 @@ public final class MedRecipes {
             player.displayClientMessage(Component.literal("医療品を製造しました："+
                     recipe.label()),true);
             HideoutNetwork.sendMedStock(player,center);
+            energy.commit();
             return true;
         }catch(RuntimeException error){
-            if(stash!=null && !StashApi.restore(
-                    player.serverLevel(),stash,player,stashBefore))
+            boolean restored=stash==null || StashApi.restore(
+                    player.serverLevel(),stash,player,stashBefore);
+            if(!restored)
                 LOG.error("CRITICAL: Med Station Stash rollback failed at {}",stash);
             for(int i=0;i<playerBefore.size();i++)
                 player.getInventory().items.set(i,playerBefore.get(i).copy());
             if(!ItemStack.matches(offhandBefore,player.getOffhandItem()))
                 player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,offhandBefore.copy());
             player.getInventory().setChanged();
+            if(restored)energy.refund();else energy.commit();
             LOG.error("Med Station crafting transaction rolled back: {}",recipeId,error);
             return false;
-        }
+        }finally{energy.commit();}
     }
 }

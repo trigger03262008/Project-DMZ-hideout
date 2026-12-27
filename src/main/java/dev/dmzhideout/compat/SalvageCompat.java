@@ -23,11 +23,13 @@ public final class SalvageCompat {
             Class<?> api=Class.forName("dev.dmzloot.api.LootApi");
             ItemStack held=player.getMainHandItem();
             boolean salvage=Boolean.TRUE.equals(api.getMethod("salvageable",ItemStack.class).invoke(null,held));
+            boolean repair=false;
             if(!salvage && !held.isEmpty()) {
                 Class<?> lootItem=Class.forName("dev.dmzloot.item.LootItem");
                 if(lootItem.isInstance(held.getItem())) {
                     Object definition=lootItem.getMethod("definition").invoke(held.getItem());
                     if(Boolean.TRUE.equals(definition.getClass().getMethod("tool").invoke(definition))) {
+                        repair=held.getDamageValue()>0;
                         int toolTier=((Number)definition.getClass().getMethod("tier").invoke(definition)).intValue();
                         if(!FacilityServiceLevels.allowsRepair(tier,toolTier)) {
                             int required=FacilityServiceLevels.requiredRepairTier(toolTier);
@@ -37,7 +39,19 @@ public final class SalvageCompat {
                     }
                 }
             }
-            return Boolean.TRUE.equals(api.getMethod("useWorkbench",ServerPlayer.class,BlockPos.class).invoke(null,player,pos));
+            var dispatch=api.getMethod("useWorkbench",ServerPlayer.class,BlockPos.class);
+            if(!salvage&&!repair)return Boolean.TRUE.equals(dispatch.invoke(null,player,pos));
+            var energy=dev.dmzhideout.power.FacilityPower.reserve(player,pos,salvage
+                    ?dev.dmzhideout.power.FacilityPower.Operation.SALVAGE
+                    :dev.dmzhideout.power.FacilityPower.Operation.REPAIR);
+            if(energy==null)return true; // power-specific message already sent
+            ItemStack before=held.copy();
+            try {
+                boolean handled=Boolean.TRUE.equals(dispatch.invoke(null,player,pos));
+                // Loot reports some no-op repair/help results as handled. Verify held item mutation.
+                if(ItemStack.matches(before,player.getMainHandItem()))energy.refund();
+                return handled;
+            }finally{energy.commit();}
         } catch(ReflectiveOperationException|LinkageError|RuntimeException error) {
             com.mojang.logging.LogUtils.getLogger().error("Loot facility compatibility failure",error);
             return false;

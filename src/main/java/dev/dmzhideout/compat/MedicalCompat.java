@@ -163,6 +163,26 @@ public final class MedicalCompat {
     }
 
     public static boolean heal(ServerPlayer player) {
+        if(dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_POWER.get())return false;
+        return healInternal(player);
+    }
+
+    public static boolean healAt(ServerPlayer player,net.minecraft.core.BlockPos pos){
+        if(!player.serverLevel().hasChunkAt(pos)
+                ||!player.serverLevel().getBlockState(pos).is(dev.dmzhideout.block.HideoutBlocks.MED_STATION.get())
+                ||player.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)>64
+                ||!dev.dmzhideout.construction.FacilityOperation.canOperate(player,pos))return false;
+        var energy=dev.dmzhideout.power.FacilityPower.reserve(player,pos,
+                dev.dmzhideout.power.FacilityPower.Operation.MED_HEAL);
+        if(energy==null)return false;
+        try {
+            boolean success=healInternal(player);
+            if(!success)energy.refund();
+            return success;
+        }finally{energy.commit();}
+    }
+
+    private static boolean healInternal(ServerPlayer player) {
         int amount=quote(player);
         if(amount<=0)return false;
         if(!ModList.get().isLoaded("dmzpda")){

@@ -20,6 +20,9 @@ public final class HideoutConfig {
     public static final ForgeConfigSpec.IntValue PARTICLE_RING_POINTS;
     public static final ForgeConfigSpec.IntValue PARTICLE_VIEW_MARGIN;
 
+    public static final ForgeConfigSpec.BooleanValue REQUIRE_FACILITY_POWER;
+    public static final ForgeConfigSpec.IntValue MED_CRAFT_FE,MED_HEAL_FE,SALVAGE_FE,REPAIR_FE;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.push("safeZone");
@@ -53,6 +56,15 @@ public final class HideoutConfig {
                 "Require existing facilities to be enrolled before use or linked Stash access.",
                 "Direct Stash access remains available for recovery. Sneak-right-click with the hammer to register.")
                 .define("requireRegistrationForOperation", false);
+        b.pop();
+
+        b.push("power");
+        REQUIRE_FACILITY_POWER=b.comment("Require energy for medical and salvage operations; opt-in for existing worlds.")
+                .define("requireFacilityPower",false);
+        MED_CRAFT_FE=b.defineInRange("medicalCraftFE",240,1,16000);
+        MED_HEAL_FE=b.defineInRange("medicalHealFE",800,1,16000);
+        SALVAGE_FE=b.defineInRange("salvageFE",120,1,16000);
+        REPAIR_FE=b.defineInRange("repairFE",400,1,16000);
         b.pop();
 
         b.push("visualization");

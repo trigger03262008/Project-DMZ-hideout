@@ -228,3 +228,12 @@ Expected output `build/libs/project-dmz-hideout-0.3.0.jar`. GitHub Actions build
 - Energy and remaining burn ticks are saved in block entities; breaking drops an empty device. This prevents energy/fuel duplication through block drops. Player use respects existing zone ownership. Automated FE connections are physical interfaces, not player-authenticated permissions.
 - Interim values and vanilla recipes are provisional. Existing Med, Stash, Trading and Salvage operations remain unchanged; no facility requires power yet. Dedicated IE/Create/fuel integration and facility operation gates follow in v1.0.2.
 - CI is deliberately deferred on the infrastructure development branch until v1.1.0; pure conservation and resource checks run locally.
+
+## v1.0.2 — Facility power consumption and external FE
+
+- Med Station and Salvage Workbench have persistent 16,000 FE input-only buffers (80 FE/t per facility), accessible via standard Forge Energy on all faces. Adjacent output ports are supported without force-loading chunks.
+- Immersive Engineering electrical output and FE-producing Create add-ons can supply the facilities via their compatible Forge Energy connections. Base Create uses rotational energy; it needs an FE converter such as Create Crafts & Additions. Neither industrial mod is a required dependency.
+- Optional alternate generator (IE) and battery (Create) recipes are conditional on their mods and exact items; existing vanilla recipes remain intact.
+- Server config `[power]` / `requireFacilityPower` is false by default for backward compatibility. Enable it to charge 240 FE per medical craft, 800 FE per paid treatment, 120 FE per salvage and 400 FE per tool repair; all costs configurable. Viewing menus, trade and stash remain unpowered.
+- Operation energy is reserved server-side before mutation; ordinary failed operations refund it. Loot no-op repairs/help do not consume power. Medical station opening and sneak-use of the empty-handed salvage bench display stored FE when power is required.
+- Full Forge build, old-world migration, industrial-mod integration and restart smoke testing are deferred to the v1.1.0 infrastructure CI checkpoint.

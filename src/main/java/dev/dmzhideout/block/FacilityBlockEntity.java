@@ -11,12 +11,12 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public final class FacilityBlockEntity extends BlockEntity implements MenuProvider {
+public final class FacilityBlockEntity extends PoweredFacilityBlockEntity implements MenuProvider {
     private final FacilityBlock.Kind kind;
 
     public FacilityBlockEntity(BlockPos pos, BlockState state, FacilityBlock.Kind kind) {
         super(kind == FacilityBlock.Kind.MED ? HideoutBlocks.MED_ENTITY.get() :
-                HideoutBlocks.TRADE_ENTITY.get(), pos, state);
+                HideoutBlocks.TRADE_ENTITY.get(), pos, state, kind == FacilityBlock.Kind.MED);
         this.kind = kind;
     }
 

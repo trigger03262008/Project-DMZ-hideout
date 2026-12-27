@@ -141,3 +141,25 @@ block=read("src/main/java/dev/dmzhideout/block/PowerBlock.java")
 assert "HideoutApi.canModify" in block and "ForgeHooks.getBurnTime" in block and "held.shrink(1)" in block
 assert 'output.accept(GENERATOR_ITEM.get())' in registry and 'output.accept(BATTERY_ITEM.get())' in registry
 print("Native generator/battery registration, assets, recipes, persistent FE and fuel contracts: OK")
+
+# v1.0.2: medical/salvage FE demand remains optional, persisted and server-side.
+sink=read("src/main/java/dev/dmzhideout/block/PoweredFacilityBlockEntity.java")
+gate=read("src/main/java/dev/dmzhideout/power/FacilityPower.java")
+config=read("src/main/java/dev/dmzhideout/config/HideoutConfig.java")
+assert 'tag.putInt("FacilityEnergy"' in sink and 'tag.getInt("FacilityEnergy")' in sink
+assert "ForgeCapabilities.ENERGY" in sink and "serverThread()" in sink
+assert "hasChunkAt(adjacent)" in sink and "invalidateCaps()" in sink
+assert 'define("requireFacilityPower",false)' in config
+assert "HideoutApi.canModify" in gate and "FacilityOperation.canOperate" in gate
+assert "FacilityPower.reserve" in medical and "energy.refund()" in medical
+assert "FacilityPower.reserve" in compat and "healAt" in compat
+assert "FacilityPower.reserve" in salvage and "ItemStack.matches" in salvage
+for recipe,mod in (("solid_fuel_generator_ie","immersiveengineering"),("battery_bank_create","create")):
+    entry=js(f"src/main/resources/data/dmzhideout/recipes/{recipe}.json")
+    assert entry["type"]=="forge:conditional"
+    r=entry["recipes"][0]
+    assert {"type":"forge:mod_loaded","modid":mod} in r["conditions"]
+    for ingredient in r["recipe"]["key"].values():
+        if not ingredient["item"].startswith("minecraft:"):
+            assert {"type":"forge:item_exists","item":ingredient["item"]} in r["conditions"]
+print("Facility FE input, optional power gating, transaction and optional recipe contracts: OK")
