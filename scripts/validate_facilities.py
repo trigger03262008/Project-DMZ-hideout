@@ -218,3 +218,17 @@ for name in ("medical_supply_pack","workshop_supply_pack","facility_maintenance_
     for locale in ("en_us","ja_jp"):
         assert js(f"src/main/resources/assets/dmzhideout/lang/{locale}.json")["item.dmzhideout."+name]
 print("Facility supplies, maintenance persistence, optional Loot recipes and resource transactions: OK")
+
+# v1.1.0: the qualification workflow must actually run the infrastructure checkpoints.
+infra=read("src/main/java/dev/dmzhideout/qa/HideoutInfrastructureSmoke.java")
+server_driver=read("tools/server_smoke.py")
+workflow=read(".github/workflows/hideout-ci.yml")
+assert "HideoutInfrastructureSmoke.seed" in read("src/main/java/dev/dmzhideout/qa/HideoutServerDataSmoke.java")
+assert "HIDEOUT_INFRASTRUCTURE_RELOAD_PASS" in infra and "HIDEOUT_INFRASTRUCTURE_RELOAD_PASS" in server_driver
+assert "dmzhideout_ci_infrastructure_reload" in server_driver and 'reader.seek(0, 2)' in server_driver
+assert "feature/hideout-v1.1.0-infrastructure" in workflow and "survival-water-integration-smoke:" in workflow
+assert "HIDEOUT_INTEGRATION_INFRASTRUCTURE_PASS" in read("src/main/java/dev/dmzhideout/client/HideoutIntegrationSmoke.java")
+assert "HIDEOUT_INTEGRATION_INFRASTRUCTURE_PASS" in read("tools/verify_integration.py")
+pin=js("tools/survival-integration-lock.json")[0]
+assert pin["mod_id"]=="dmzsurvival" and pin["version"]=="1.13.8" and pin["run"]>0 and len(pin["sha"])==40
+print("Infrastructure qualification: required server restart, Survival pin and live transactions: OK")

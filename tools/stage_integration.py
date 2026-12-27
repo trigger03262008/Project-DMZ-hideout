@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Download only successful, commit-pinned CI artifacts; stage reobfuscated jars and a local Maven repo."""
-import hashlib,json,subprocess,zipfile,shutil,re
+import argparse,hashlib,json,subprocess,zipfile,shutil,re
 from pathlib import Path
 def gh(*args):
     return subprocess.check_output(["gh",*args],text=True)
+parser=argparse.ArgumentParser()
+parser.add_argument("--lock",type=Path,default=Path("tools/integration-lock.json"))
+args=parser.parse_args()
 root=Path("integration-deps")
 repo=Path("smoke-deps")
 assert not root.exists() and not repo.exists()
 root.mkdir()
 result=[]
-for spec in json.loads(Path("tools/integration-lock.json").read_text()):
+for spec in json.loads(args.lock.read_text()):
     run=json.loads(gh("api",f"repos/{spec['repo']}/actions/runs/{spec['run']}"))
     if run["head_sha"]!=spec["sha"] or run["conclusion"]!="success":raise RuntimeError("Pin mismatch "+spec["key"])
     target=Path("integration-download")/spec["key"]

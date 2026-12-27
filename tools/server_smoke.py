@@ -11,7 +11,8 @@ from pathlib import Path
 
 READY = re.compile(r'Done \([0-9.]+s\)! For help, type "help"')
 ACTION_START = re.compile(r'/hideout\s+status\b')
-DATA_PASS = re.compile(r"HIDEOUT_SERVER_DATA_SMOKE_PASS zones owners stash legacy_nbt")
+DATA_PASS = re.compile(r"HIDEOUT_SERVER_DATA_SMOKE_PASS zones owners stash legacy_nbt infrastructure")
+RELOAD_PASS = re.compile(r"HIDEOUT_INFRASTRUCTURE_RELOAD_PASS")
 ACTION_CANCEL = re.compile(r'/hideout\s+share\b')
 
 def wait_for(process, reader, patterns, timeout):
@@ -38,6 +39,7 @@ def main():
     parser.add_argument("--forge", default="1.20.1-47.4.28")
     parser.add_argument("--timeout", type=int, default=240)
     parser.add_argument("--dependencies", type=Path)
+    parser.add_argument("--survival", action="store_true", help="Require the pinned Survival-only fixture")
     args = parser.parse_args()
     root = args.server_dir.resolve()
     jar = args.jar.resolve()
@@ -52,9 +54,10 @@ def main():
         raise RuntimeError("Dedicated smoke test requires an empty mods directory")
     shutil.copy2(jar, mods / jar.name)
     dependencies=[]
+    if args.survival and not args.dependencies:raise RuntimeError("Survival fixture requires its pinned artifact")
     if args.dependencies:
         files=sorted(args.dependencies.resolve().glob("*.jar"))
-        if len(files)!=5:raise RuntimeError("Expected five dependency jars")
+        if len(files)!=(1 if args.survival else 5):raise RuntimeError("Unexpected dependency jar count")
         for dep in files:
             shutil.copy2(dep,mods/dep.name)
             dependencies.append({"jar":dep.name,"sha256":hashlib.sha256(dep.read_bytes()).hexdigest()})
@@ -69,12 +72,13 @@ def main():
     evidence = {"forge": args.forge, "jar": jar.name,
                 "sha256": hashlib.sha256(jar.read_bytes()).hexdigest(),
                 "dependencies": dependencies, "startup": False, "hideout_command_registration": False,
-                "data_runtime_smoke": False, "clean_exit": False, "result": "FAIL"}
+                "data_runtime_smoke": False, "infrastructure_reload": False, "clean_exit": False, "result": "FAIL"}
+    launch_args = ["java", "-Xms512M", "-Xmx2G", "-Ddmzhideout.serverSmoke=true", "-Ddmzhideout.integrationSmoke="+str(bool(dependencies) and not args.survival).lower(), "-Ddmzhideout.survivalSmoke="+str(args.survival).lower(), "@" + str(launch.relative_to(root)), "nogui"]
     process = None
     try:
         with log.open("w", encoding="utf-8") as writer, log.open("r", encoding="utf-8", errors="replace") as reader:
             process = subprocess.Popen(
-                ["java", "-Xms512M", "-Xmx2G", "-Ddmzhideout.serverSmoke=true", "-Ddmzhideout.integrationSmoke="+str(bool(dependencies)).lower(), "@" + str(launch.relative_to(root)), "nogui"],
+                launch_args,
                 cwd=root, stdin=subprocess.PIPE, stdout=writer, stderr=subprocess.STDOUT,
                 text=True)
             wait_for(process, reader, [READY], args.timeout)
@@ -93,6 +97,19 @@ def main():
                 raise RuntimeError(f"Nonzero server exit: {process.returncode}")
             if not (root / "world/level.dat").is_file():
                 raise RuntimeError("World was not saved")
+        # A fresh process reloads the exact same world and validates persistent blocks.
+        with log.open("a", encoding="utf-8") as writer, log.open("r", encoding="utf-8", errors="replace") as reader:
+            reader.seek(0, 2)
+            process = subprocess.Popen(launch_args, cwd=root, stdin=subprocess.PIPE, stdout=writer, stderr=subprocess.STDOUT, text=True)
+            wait_for(process, reader, [READY], args.timeout)
+            process.stdin.write("dmzhideout_ci_infrastructure_reload\n")
+            process.stdin.flush()
+            wait_for(process, reader, [RELOAD_PASS], 30)
+            evidence["infrastructure_reload"] = True
+            process.stdin.write("stop\n")
+            process.stdin.flush()
+            if process.wait(timeout=90) != 0:
+                raise RuntimeError(f"Nonzero reload server exit: {process.returncode}")
             evidence["clean_exit"] = True
             evidence["result"] = "PASS"
     finally:

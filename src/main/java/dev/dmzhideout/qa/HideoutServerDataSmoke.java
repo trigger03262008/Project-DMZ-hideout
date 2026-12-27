@@ -33,8 +33,9 @@ public final class HideoutServerDataSmoke {
                 .executes(ctx->{
                     try {
                         run(ctx.getSource().getLevel());
+                        HideoutInfrastructureSmoke.seed(ctx.getSource().getLevel());
                         ctx.getSource().sendSuccess(()->Component.literal(
-                                "HIDEOUT_SERVER_DATA_SMOKE_PASS zones owners stash legacy_nbt"),false);
+                                "HIDEOUT_SERVER_DATA_SMOKE_PASS zones owners stash legacy_nbt infrastructure"),false);
                         return 1;
                     }catch(RuntimeException|LinkageError ex){
                         LogUtils.getLogger().error("HIDEOUT_SERVER_DATA_SMOKE_FAIL",ex);

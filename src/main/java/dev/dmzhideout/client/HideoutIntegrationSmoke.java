@@ -67,6 +67,61 @@ final class HideoutIntegrationSmoke {
         var level=p.serverLevel();var state=level.getBlockState(at);
         state.getBlock().use(state,level,at,p,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(at),Direction.UP,at,false));
     }
+    private static void infrastructure(ServerPlayer p,BlockPos med,BlockPos salvage,StashBlockEntity stash)throws ReflectiveOperationException{
+        var level=p.serverLevel();
+        var station=(dev.dmzhideout.block.FacilityBlockEntity)level.getBlockEntity(med);
+        var bench=(dev.dmzhideout.block.PoweredFacilityBlockEntity)level.getBlockEntity(salvage);
+        var cfg=java.util.List.of(dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_POWER,
+                dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_WATER,
+                dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_SUPPLIES,
+                dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_MAINTENANCE);
+        var previous=cfg.stream().map(v->v.get()).toList();
+        try {
+            cfg.forEach(v->v.set(true));
+            // Seed FE via persisted NBT to avoid a wall-clock charging delay. Production
+            // generator and capability charging run in the packaged-server smoke.
+            var seed=station.saveWithoutMetadata();seed.putInt("FacilityEnergy",4000);station.load(seed);
+            seed=bench.saveWithoutMetadata();seed.putInt("FacilityEnergy",2000);bench.load(seed);
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(HideoutBlocks.MEDICAL_SUPPLY_PACK.get()));
+            open(p,med);require(station.supplies()==20&&p.getMainHandItem().isEmpty(),"medical supply item");
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(HideoutBlocks.MAINTENANCE_KIT.get()));
+            open(p,med);require(station.condition()==250&&p.getMainHandItem().isEmpty(),"medical maintenance item");
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(HideoutBlocks.WORKSHOP_SUPPLY_PACK.get()));
+            open(p,salvage);require(bench.supplies()==20&&p.getMainHandItem().isEmpty(),"workshop supply item");
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(HideoutBlocks.MAINTENANCE_KIT.get()));
+            open(p,salvage);require(bench.condition()==250&&p.getMainHandItem().isEmpty(),"workshop maintenance item");
+            // Missing water must preserve every earlier reservation and materials.
+            stash.storage().setStackInSlot(0,new ItemStack(Items.STRING,2));
+            stash.storage().setStackInSlot(1,new ItemStack(Items.PAPER,1));
+            var old=stash.storage().serializeNBT();
+            require(!MedRecipes.craft(p,med,"dmzhideout:bandage",true,true)
+                    &&stash.storage().serializeNBT().equals(old)&&station.energy()==4000
+                    &&station.supplies()==20&&station.condition()==250,"dry craft atomic refusal");
+            var port=station.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER,Direction.NORTH)
+                    .orElseThrow(()->new IllegalStateException("medical water port"));
+            require(port.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,1000),
+                    net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE)==1000,"water load");
+            require(MedRecipes.craft(p,med,"dmzhideout:bandage",true,true)&&station.energy()==3760
+                    &&station.medicalWater()==900&&station.supplies()==19&&station.condition()==248,"medical resource debit");
+            require(!MedRecipes.craft(p,med,"dmzhideout:bandage",true,true)&&station.energy()==3760
+                    &&station.medicalWater()==900&&station.supplies()==19&&station.condition()==248,"duplicate craft no debit");
+            call("dev.dmzcore.api.HealthIntegrationApi","applyMetabolicDamage",new Class<?>[]{ServerPlayer.class,double.class},p,5.0);
+            int quote=MedicalCompat.quote(p);long cash=balance(p);
+            require(quote>0&&cash>=quote&&!MedicalCompat.heal(p),"positionless treatment cannot bypass gates");
+            require(MedicalCompat.healAt(p,med)&&balance(p)==cash-quote&&station.energy()==2960
+                    &&station.medicalWater()==400&&station.supplies()==16&&station.condition()==243,"treatment resource debit");
+            require(!MedicalCompat.healAt(p,med)&&balance(p)==cash-quote&&station.energy()==2960
+                    &&station.medicalWater()==400&&station.supplies()==16&&station.condition()==243,"repeat treatment no debit");
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(item("dmzloot:broken_alarm_clock")));
+            require(SalvageCompat.use(p,salvage)&&count(p,item("dmzloot:broken_alarm_clock"))==0&&bench.energy()==1880
+                    &&bench.supplies()==19&&bench.condition()==247,"salvage resource debit");
+            p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            require(SalvageCompat.use(p,salvage)&&bench.energy()==1880&&bench.supplies()==19&&bench.condition()==247,"help no debit");
+            LogUtils.getLogger().info("HIDEOUT_INTEGRATION_INFRASTRUCTURE_PASS");
+        }finally{
+            for(int i=0;i<cfg.size();i++)cfg.get(i).set(previous.get(i));
+        }
+    }
     private void run(ServerPlayer p)throws ReflectiveOperationException{
         var level=p.serverLevel();var origin=p.blockPosition();
         BlockPos core=origin.offset(-2,0,0),stashPos=origin.offset(2,0,0),med=origin.offset(2,0,1),trade=origin.offset(3,0,0),salvage=origin.offset(0,0,3);
@@ -128,6 +183,7 @@ final class HideoutIntegrationSmoke {
         Object lootWidth=call("dev.dmzloot.api.LootApi","gridWidth",new Class<?>[]{ItemStack.class},new ItemStack(screw));
         require(width.equals(lootWidth)&&((Number)width).intValue()>0,"Inventory Loot grid metadata");
         require(count(stash,bandage)==0&&count(p,bandage)==0,"no duplicate medical stock");
+        infrastructure(p,med,salvage,stash);
         open(p,stashPos);done=true;
     }
     boolean tick(Minecraft mc){

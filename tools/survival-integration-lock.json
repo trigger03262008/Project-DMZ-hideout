@@ -1,0 +1,12 @@
+[
+  {
+    "key": "survival",
+    "repo": "trigger03262008/Project-DMZ-Survival",
+    "sha": "46a55a782ceb59e9f91d5dde1ba1e021cb650095",
+    "run": 48261749445,
+    "artifact": "project-dmz-survival-1.13.8",
+    "group": "dev.dmzsurvival",
+    "version": "1.13.8",
+    "mod_id": "dmzsurvival"
+  }
+]
