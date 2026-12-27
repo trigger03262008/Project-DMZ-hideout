@@ -245,3 +245,11 @@ Expected output `build/libs/project-dmz-hideout-0.3.0.jar`. GitHub Actions build
 - Water persists in block entity NBT; breaking drops an empty tank. Manual interactions use existing Hideout ownership. External pipes are physical, not player-authenticated.
 - The stored fluid is vanilla water, not purified Survival drinking water. Facility water demands, purification/Survival bridges and industrial pipe integration testing are later steps. Existing facilities and saves retain their previous behavior.
 - Tank capacity and crafting cost are provisional. Forge build and runtime CI are deferred to v1.1.0.
+
+## v1.0.4 — Medical water and Survival integration
+
+- Optional server config `[water]` / `requireFacilityWater` defaults to false. Medical crafting requires 100 mB per craft and paid treatment 500 mB when enabled; each cost is configurable (1–4,000 mB). Other facilities unchanged.
+- The Med Station has a 4 L input-only Forge fluid buffer and can pull up to 250 mB/t from adjacent loaded output ports. Standalone accepts vanilla water (e.g. put the Hideout tank above it); with Survival installed only the registered `dmzsurvival:purified_water` source fluid is accepted. Connect a Survival purifier or purified-water tank. The older Hideout water tank remains vanilla-water-only. No registered clean fluid on incompatible Survival versions means fail closed, not free raw water.
+- Separate persisted standalone and purified stores prevent a mod install/removal from reclassifying water; only the currently active quality is visible or spendable. No water can be withdrawn from the Med Station. This is game resource logic, not a medical sanitation claim.
+- Power and water are reserved before materials/CASH/health mutations and both refunded on ordinary failed operations; successful work consumes both. Existing output rollback safeguards remain. Station menus remain accessible while unpowered or dry.
+- Survival 1.13.8 registry source checked; external fluid interoperability, Forge compilation, old-world loading and actual gameplay remain pending v1.1.0 CI. Costs are provisional.

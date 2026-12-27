@@ -23,6 +23,9 @@ public final class HideoutConfig {
     public static final ForgeConfigSpec.BooleanValue REQUIRE_FACILITY_POWER;
     public static final ForgeConfigSpec.IntValue MED_CRAFT_FE,MED_HEAL_FE,SALVAGE_FE,REPAIR_FE;
 
+    public static final ForgeConfigSpec.BooleanValue REQUIRE_FACILITY_WATER;
+    public static final ForgeConfigSpec.IntValue MED_CRAFT_MB,MED_HEAL_MB;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.push("safeZone");
@@ -65,6 +68,13 @@ public final class HideoutConfig {
         MED_HEAL_FE=b.defineInRange("medicalHealFE",800,1,16000);
         SALVAGE_FE=b.defineInRange("salvageFE",120,1,16000);
         REPAIR_FE=b.defineInRange("repairFE",400,1,16000);
+        b.pop();
+
+        b.push("water");
+        REQUIRE_FACILITY_WATER=b.comment("Require water for medical operations; opt-in for old saves. Survival requires purified water.")
+                .define("requireFacilityWater",false);
+        MED_CRAFT_MB=b.defineInRange("medicalCraftMb",100,1,4000);
+        MED_HEAL_MB=b.defineInRange("medicalHealMb",500,1,4000);
         b.pop();
 
         b.push("visualization");

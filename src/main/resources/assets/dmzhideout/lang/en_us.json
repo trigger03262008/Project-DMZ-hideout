@@ -109,5 +109,10 @@
   "block.dmzhideout.water_tank": "Water Tank",
   "message.dmzhideout.water.status": "Water tank: %s / %s mB",
   "message.dmzhideout.water.full": "Not enough space for a bucket of water",
-  "message.dmzhideout.water.empty": "Not enough water to fill a bucket"
+  "message.dmzhideout.water.empty": "Not enough water to fill a bucket",
+  "message.dmzhideout.water.med_status": "Medical water: %s / %s mB (%s)",
+  "message.dmzhideout.water.med_insufficient": "Insufficient medical water: %s / %s mB",
+  "message.dmzhideout.water.purified": "purified",
+  "message.dmzhideout.water.vanilla": "standalone",
+  "message.dmzhideout.water.compat_missing": "Survival purified water is not registered"
 }

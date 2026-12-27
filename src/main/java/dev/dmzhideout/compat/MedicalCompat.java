@@ -163,7 +163,8 @@ public final class MedicalCompat {
     }
 
     public static boolean heal(ServerPlayer player) {
-        if(dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_POWER.get())return false;
+        if(dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_POWER.get()
+                ||dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_WATER.get())return false;
         return healInternal(player);
     }
 
@@ -172,14 +173,14 @@ public final class MedicalCompat {
                 ||!player.serverLevel().getBlockState(pos).is(dev.dmzhideout.block.HideoutBlocks.MED_STATION.get())
                 ||player.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)>64
                 ||!dev.dmzhideout.construction.FacilityOperation.canOperate(player,pos))return false;
-        var energy=dev.dmzhideout.power.FacilityPower.reserve(player,pos,
+        var resources=dev.dmzhideout.water.MedicalResources.reserve(player,pos,
                 dev.dmzhideout.power.FacilityPower.Operation.MED_HEAL);
-        if(energy==null)return false;
+        if(resources==null)return false;
         try {
             boolean success=healInternal(player);
-            if(!success)energy.refund();
+            if(!success)resources.refund();
             return success;
-        }finally{energy.commit();}
+        }finally{resources.commit();}
     }
 
     private static boolean healInternal(ServerPlayer player) {

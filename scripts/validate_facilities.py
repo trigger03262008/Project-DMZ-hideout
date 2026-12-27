@@ -151,8 +151,8 @@ assert "ForgeCapabilities.ENERGY" in sink and "serverThread()" in sink
 assert "hasChunkAt(adjacent)" in sink and "invalidateCaps()" in sink
 assert 'define("requireFacilityPower",false)' in config
 assert "HideoutApi.canModify" in gate and "FacilityOperation.canOperate" in gate
-assert "FacilityPower.reserve" in medical and "energy.refund()" in medical
-assert "FacilityPower.reserve" in compat and "healAt" in compat
+assert "MedicalResources.reserve" in medical and "resources.refund()" in medical
+assert "MedicalResources.reserve" in compat and "healAt" in compat
 assert "FacilityPower.reserve" in salvage and "ItemStack.matches" in salvage
 for recipe,mod in (("solid_fuel_generator_ie","immersiveengineering"),("battery_bank_create","create")):
     entry=js(f"src/main/resources/data/dmzhideout/recipes/{recipe}.json")
@@ -181,3 +181,18 @@ assert 'tag.putInt("StoredWater"' in tank and 'tag.getInt("StoredWater")' in tan
 assert "serverThread()" in tank and "action.simulate()" in tank and "invalidateCaps()" in tank
 assert "HideoutApi.canModify" in tankblock and "ItemUtils.createFilledResult" in tankblock
 print("Water tank registration, finite storage, sided ports and bucket contracts: OK")
+
+
+# v1.0.4: no raw-water conversion, no hard Survival class dependency.
+medical_water=read("src/main/java/dev/dmzhideout/water/MedicalWater.java")
+medical_resources=read("src/main/java/dev/dmzhideout/water/MedicalResources.java")
+med_entity=read("src/main/java/dev/dmzhideout/block/FacilityBlockEntity.java")
+assert 'new ResourceLocation("dmzsurvival","purified_water")' in medical_water
+assert 'ModList.get().isLoaded("dmzsurvival")' in medical_water and "Fluids.EMPTY" in medical_water
+assert 'define("requireFacilityWater",false)' in config
+assert "FacilityPower.reserve" in medical_resources and "energy.refund()" in medical_resources and "water.refund()" in medical_resources
+assert "ForgeCapabilities.FLUID_HANDLER" in med_entity and "hasChunkAt(neighbor)" in med_entity
+assert 'tag.putInt("MedicalVanillaWater"' in med_entity and 'tag.putInt("MedicalPurifiedWater"' in med_entity
+assert 'tag.getInt("MedicalVanillaWater"' in med_entity and 'tag.getInt("MedicalPurifiedWater"' in med_entity
+assert "REQUIRE_FACILITY_WATER" in compat
+print("Medical water optional gating, registry-only Survival compatibility and NBT isolation: OK")

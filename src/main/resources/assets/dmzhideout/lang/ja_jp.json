@@ -109,5 +109,10 @@
   "block.dmzhideout.water_tank": "貯水タンク",
   "message.dmzhideout.water.status": "貯水量：%s / %s mB",
   "message.dmzhideout.water.full": "バケツ1杯分の空き容量がありません",
-  "message.dmzhideout.water.empty": "バケツ1杯分の水がありません"
+  "message.dmzhideout.water.empty": "バケツ1杯分の水がありません",
+  "message.dmzhideout.water.med_status": "医療設備の水：%s / %s mB（%s）",
+  "message.dmzhideout.water.med_insufficient": "医療用水不足：%s / %s mB",
+  "message.dmzhideout.water.purified": "浄化水",
+  "message.dmzhideout.water.vanilla": "単体動作",
+  "message.dmzhideout.water.compat_missing": "Survivalの浄化水が登録されていません"
 }

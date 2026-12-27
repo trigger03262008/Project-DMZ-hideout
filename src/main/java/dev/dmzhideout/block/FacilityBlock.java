@@ -29,7 +29,7 @@ public final class FacilityBlock extends BaseEntityBlock {
     @Override public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
             Level level,BlockState state,net.minecraft.world.level.block.entity.BlockEntityType<T> type){
         return level.isClientSide||kind!=Kind.MED?null:createTickerHelper(type,HideoutBlocks.MED_ENTITY.get(),
-                PoweredFacilityBlockEntity::serverTick);
+                FacilityBlockEntity::serverTick);
     }
     @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
     @Override public PushReaction getPistonPushReaction(BlockState state) {
@@ -83,8 +83,7 @@ public final class FacilityBlock extends BaseEntityBlock {
         } else if (entity instanceof FacilityBlockEntity facility) {
             NetworkHooks.openScreen(sp, facility, pos);
             if (kind == Kind.MED) {
-                if(dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_POWER.get())
-                    dev.dmzhideout.power.FacilityPower.show(sp,pos);
+                dev.dmzhideout.water.MedicalResources.show(sp,facility);
                 dev.dmzhideout.network.HideoutNetwork.sendRecipes(sp);
                 dev.dmzhideout.network.HideoutNetwork.sendMedStock(sp,pos);
             }

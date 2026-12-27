@@ -196,13 +196,13 @@ public final class HideoutNetwork {
                         boolean success=MedicalCompat.healAt(player,req.pos);
                         player.displayClientMessage(Component.literal(success ?
                                 "メッドステーション：治療完了" :
-                                "治療できません：症状・CASH・連携MOD・電力を確認してください"),true);
+                                "治療できません：症状・CASH・連携MOD・電力・給水を確認してください"),true);
                         menu.broadcastChanges();
                     } else if (req.action == Action.MED_CRAFT) {
                         if(!dev.dmzhideout.med.MedRecipes.craft(player,req.pos,req.a,
                                 req.inputStash,req.outputStash))
                             player.displayClientMessage(Component.literal(
-                                    "製造不可：設備レベル・素材・レシピ・収納先を確認してください"),true);
+                                    "製造不可：設備レベル・素材・レシピ・収納先・電力・給水を確認してください"),true);
                     }
                 } else if (player.containerMenu instanceof TradeMenu menu &&
                         menu.pos().equals(req.pos) && menu.stillValid(player)) {
