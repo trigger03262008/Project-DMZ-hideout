@@ -52,9 +52,22 @@ public final class SalvageWorkbenchBlock extends BaseEntityBlock {
             dev.dmzhideout.construction.FacilityOperation.warn(server);
             return InteractionResult.CONSUME;
         }
+        if(dev.dmzhideout.maintenance.FacilityService.replenish(server,pos,server.getMainHandItem(),false))
+            return InteractionResult.CONSUME;
         if(server.isShiftKeyDown()&&server.getMainHandItem().isEmpty()
-                &&dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_POWER.get()){
-            dev.dmzhideout.power.FacilityPower.show(server,pos);
+                &&(dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_POWER.get()
+                   ||dev.dmzhideout.maintenance.FacilityService.required())){
+            if(level.getBlockEntity(pos) instanceof PoweredFacilityBlockEntity facility){
+                var message=Component.empty();
+                boolean power=dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_POWER.get();
+                if(power)message.append(Component.translatable("message.dmzhideout.power.facility",facility.energy(),
+                        dev.dmzhideout.power.FacilityEnergyBuffer.CAPACITY));
+                if(dev.dmzhideout.maintenance.FacilityService.required()){
+                    if(power)message.append(" | ");
+                    message.append(dev.dmzhideout.maintenance.FacilityService.status(facility,false));
+                }
+                server.displayClientMessage(message,true);
+            }
             return InteractionResult.CONSUME;
         }
         if(!ModList.get().isLoaded("dmzloot")){

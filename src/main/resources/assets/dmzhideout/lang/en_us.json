@@ -114,5 +114,12 @@
   "message.dmzhideout.water.med_insufficient": "Insufficient medical water: %s / %s mB",
   "message.dmzhideout.water.purified": "purified",
   "message.dmzhideout.water.vanilla": "standalone",
-  "message.dmzhideout.water.compat_missing": "Survival purified water is not registered"
+  "message.dmzhideout.water.compat_missing": "Survival purified water is not registered",
+  "item.dmzhideout.medical_supply_pack": "Medical Supply Pack",
+  "item.dmzhideout.workshop_supply_pack": "Workshop Supply Pack",
+  "item.dmzhideout.facility_maintenance_kit": "Facility Maintenance Kit",
+  "message.dmzhideout.service.supplies": "Supplies: %s / %s",
+  "message.dmzhideout.service.condition": "Condition: %s / %s",
+  "message.dmzhideout.service.insufficient": "Facility needs service: supplies %s / %s required; condition %s / %s required",
+  "message.dmzhideout.service.full": "Not enough room for a full supply pack or maintenance kit"
 }

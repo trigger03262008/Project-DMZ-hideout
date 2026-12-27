@@ -153,7 +153,7 @@ assert 'define("requireFacilityPower",false)' in config
 assert "HideoutApi.canModify" in gate and "FacilityOperation.canOperate" in gate
 assert "MedicalResources.reserve" in medical and "resources.refund()" in medical
 assert "MedicalResources.reserve" in compat and "healAt" in compat
-assert "FacilityPower.reserve" in salvage and "ItemStack.matches" in salvage
+assert "FacilityWorkResources.reserve" in salvage and "ItemStack.matches" in salvage
 for recipe,mod in (("solid_fuel_generator_ie","immersiveengineering"),("battery_bank_create","create")):
     entry=js(f"src/main/resources/data/dmzhideout/recipes/{recipe}.json")
     assert entry["type"]=="forge:conditional"
@@ -190,9 +190,31 @@ med_entity=read("src/main/java/dev/dmzhideout/block/FacilityBlockEntity.java")
 assert 'new ResourceLocation("dmzsurvival","purified_water")' in medical_water
 assert 'ModList.get().isLoaded("dmzsurvival")' in medical_water and "Fluids.EMPTY" in medical_water
 assert 'define("requireFacilityWater",false)' in config
-assert "FacilityPower.reserve" in medical_resources and "energy.refund()" in medical_resources and "water.refund()" in medical_resources
+assert "FacilityWorkResources.reserve" in medical_resources and "energy.refund()" in medical_resources and "water.refund()" in medical_resources
 assert "ForgeCapabilities.FLUID_HANDLER" in med_entity and "hasChunkAt(neighbor)" in med_entity
 assert 'tag.putInt("MedicalVanillaWater"' in med_entity and 'tag.putInt("MedicalPurifiedWater"' in med_entity
 assert 'tag.getInt("MedicalVanillaWater"' in med_entity and 'tag.getInt("MedicalPurifiedWater"' in med_entity
 assert "REQUIRE_FACILITY_WATER" in compat
 print("Medical water optional gating, registry-only Survival compatibility and NBT isolation: OK")
+
+# v1.0.5: independently configurable supply and wear, persistent on each station.
+service=read("src/main/java/dev/dmzhideout/maintenance/FacilityService.java")
+work=read("src/main/java/dev/dmzhideout/maintenance/FacilityWorkResources.java")
+assert 'define("requireFacilitySupplies",false)' in config and 'define("requireFacilityMaintenance",false)' in config
+assert "FacilityPower.reserve" in work and "FacilityService.reserve" in work and "energy.refund()" in work
+assert "FacilityService.required()" in compat
+assert "HideoutApi.canModify" in service and "FacilityOperation.canOperate" in service and "held.shrink(1)" in service
+assert 'tag.putInt("FacilitySupplies"' in sink and 'tag.getInt("FacilitySupplies"' in sink
+assert 'tag.putInt("FacilityCondition"' in sink and 'tag.getInt("FacilityCondition"' in sink
+for name in ("medical_supply_pack","workshop_supply_pack","facility_maintenance_kit"):
+    assert '"'+name+'"' in registry
+    assert js(f"src/main/resources/assets/dmzhideout/models/item/{name}.json")
+    assert js(f"src/main/resources/data/dmzhideout/recipes/{name}.json")["result"]["item"]=="dmzhideout:"+name
+    alt=js(f"src/main/resources/data/dmzhideout/recipes/{name}_loot.json")["recipes"][0]
+    assert {"type":"forge:mod_loaded","modid":"dmzloot"} in alt["conditions"]
+    for ing in alt["recipe"]["ingredients"]:
+        if ing["item"].startswith("dmzloot:"):
+            assert {"type":"forge:item_exists","item":ing["item"]} in alt["conditions"]
+    for locale in ("en_us","ja_jp"):
+        assert js(f"src/main/resources/assets/dmzhideout/lang/{locale}.json")["item.dmzhideout."+name]
+print("Facility supplies, maintenance persistence, optional Loot recipes and resource transactions: OK")

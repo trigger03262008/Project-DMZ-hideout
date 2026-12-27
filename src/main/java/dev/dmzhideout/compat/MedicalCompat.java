@@ -164,7 +164,8 @@ public final class MedicalCompat {
 
     public static boolean heal(ServerPlayer player) {
         if(dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_POWER.get()
-                ||dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_WATER.get())return false;
+                ||dev.dmzhideout.config.HideoutConfig.REQUIRE_FACILITY_WATER.get()
+                ||dev.dmzhideout.maintenance.FacilityService.required())return false;
         return healInternal(player);
     }
 

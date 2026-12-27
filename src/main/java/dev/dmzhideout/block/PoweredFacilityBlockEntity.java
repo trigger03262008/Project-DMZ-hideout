@@ -1,6 +1,7 @@
 package dev.dmzhideout.block;
 
 import dev.dmzhideout.power.FacilityEnergyBuffer;
+import dev.dmzhideout.maintenance.FacilityServiceBuffer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -17,6 +18,7 @@ import net.minecraftforge.energy.IEnergyStorage;
 public class PoweredFacilityBlockEntity extends BlockEntity {
     private final boolean powered;
     private final FacilityEnergyBuffer buffer=new FacilityEnergyBuffer();
+    private final FacilityServiceBuffer service=new FacilityServiceBuffer();
     private LazyOptional<IEnergyStorage> input;
     public PoweredFacilityBlockEntity(BlockEntityType<?> type,BlockPos pos,BlockState state,boolean powered){
         super(type,pos,state);this.powered=powered;initCap();
@@ -46,6 +48,20 @@ public class PoweredFacilityBlockEntity extends BlockEntity {
         if(receipt!=null)setChanged();
         return receipt;
     }
+    public int supplies(){return service.supplies();}
+    public int condition(){return service.condition();}
+    public FacilityServiceBuffer.Reservation reserveService(int supplies,int wear){
+        if(!powered||!serverThread())return null;
+        var receipt=service.reserve(supplies,wear);
+        if(receipt!=null)setChanged();
+        return receipt;
+    }
+    public boolean replenishService(boolean maintenance){
+        if(!powered||!serverThread())return false;
+        boolean accepted=maintenance?service.service():service.addPack();
+        if(accepted)setChanged();
+        return accepted;
+    }
     @Override public <T> LazyOptional<T> getCapability(Capability<T> cap,Direction side){
         if(cap==ForgeCapabilities.ENERGY&&powered&&!isRemoved())return input.cast();
         return super.getCapability(cap,side);
@@ -54,9 +70,19 @@ public class PoweredFacilityBlockEntity extends BlockEntity {
     @Override public void reviveCaps(){super.reviveCaps();initCap();}
     @Override protected void saveAdditional(CompoundTag tag){
         super.saveAdditional(tag);
-        if(powered)tag.putInt("FacilityEnergy",energy());
+        if(powered){
+            tag.putInt("FacilityEnergy",energy());
+            tag.putInt("FacilitySupplies",supplies());
+            tag.putInt("FacilityCondition",condition());
+        }
     }
-    @Override public void load(CompoundTag tag){super.load(tag);if(powered)buffer.restore(tag.getInt("FacilityEnergy"));}
+    @Override public void load(CompoundTag tag){
+        super.load(tag);
+        if(powered){
+            buffer.restore(tag.getInt("FacilityEnergy"));
+            service.restore(tag.getInt("FacilitySupplies"),tag.getInt("FacilityCondition"));
+        }
+    }
     public static void serverTick(net.minecraft.world.level.Level level,BlockPos pos,BlockState state,PoweredFacilityBlockEntity entity){
         if(!entity.powered||!entity.serverThread()||entity.energy()>=FacilityEnergyBuffer.CAPACITY)return;
         for(Direction side:Direction.values()){

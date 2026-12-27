@@ -6,6 +6,8 @@ import dev.dmzhideout.block.HideoutBlocks;
 import dev.dmzhideout.config.HideoutConfig;
 import dev.dmzhideout.construction.FacilityOperation;
 import dev.dmzhideout.power.FacilityPower;
+import dev.dmzhideout.maintenance.FacilityWorkResources;
+import dev.dmzhideout.maintenance.FacilityService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,13 +17,13 @@ import net.minecraft.world.level.material.Fluids;
  * A failure before work begins restores any already-reserved resource. */
 public final class MedicalResources {
     private MedicalResources(){}
-    public record Receipt(FacilityPower.Receipt energy, FacilityBlockEntity entity, MedicalWaterBuffer.Reservation water){
+    public record Receipt(FacilityWorkResources.Receipt energy, FacilityBlockEntity entity, MedicalWaterBuffer.Reservation water){
         public void commit(){energy.commit();if(water!=null)water.commit();}
         public void refund(){try{energy.refund();}finally{if(water!=null&&water.refund())entity.setChanged();}}
     }
     public static Receipt reserve(ServerPlayer player,BlockPos pos,FacilityPower.Operation operation){
         if(operation!=FacilityPower.Operation.MED_CRAFT&&operation!=FacilityPower.Operation.MED_HEAL)return null;
-        var energy=FacilityPower.reserve(player,pos,operation);
+        var energy=FacilityWorkResources.reserve(player,pos,operation);
         if(energy==null)return null;
         boolean success=false;
         MedicalWaterBuffer.Reservation water=null;
@@ -56,13 +58,18 @@ public final class MedicalResources {
     }
     public static void show(ServerPlayer player,FacilityBlockEntity entity){
         boolean power=HideoutConfig.REQUIRE_FACILITY_POWER.get(),water=HideoutConfig.REQUIRE_FACILITY_WATER.get();
-        if(!power&&!water)return;
+        boolean service=FacilityService.required();
+        if(!power&&!water&&!service)return;
         var message=Component.empty();
         if(power)message.append(Component.translatable("message.dmzhideout.power.facility",entity.energy(),dev.dmzhideout.power.FacilityEnergyBuffer.CAPACITY));
         if(water){
             if(power)message.append(" | ");
             message.append(Component.translatable("message.dmzhideout.water.med_status",entity.medicalWater(),MedicalWaterBuffer.CAPACITY,
                     Component.translatable(MedicalWater.quality()==MedicalWaterBuffer.Quality.PURIFIED?"message.dmzhideout.water.purified":"message.dmzhideout.water.vanilla")));
+        }
+        if(service){
+            if(power||water)message.append(" | ");
+            message.append(FacilityService.status(entity,false));
         }
         player.displayClientMessage(message,true);
     }

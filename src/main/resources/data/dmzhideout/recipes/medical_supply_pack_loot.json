@@ -1,0 +1,35 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "dmzloot"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "dmzloot:scrap_cloth"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shapeless",
+        "ingredients": [
+          {
+            "item": "dmzloot:scrap_cloth"
+          },
+          {
+            "item": "minecraft:paper"
+          },
+          {
+            "item": "minecraft:glass_bottle"
+          }
+        ],
+        "result": {
+          "item": "dmzhideout:medical_supply_pack",
+          "count": 1
+        }
+      }
+    }
+  ]
+}

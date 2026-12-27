@@ -114,5 +114,12 @@
   "message.dmzhideout.water.med_insufficient": "医療用水不足：%s / %s mB",
   "message.dmzhideout.water.purified": "浄化水",
   "message.dmzhideout.water.vanilla": "単体動作",
-  "message.dmzhideout.water.compat_missing": "Survivalの浄化水が登録されていません"
+  "message.dmzhideout.water.compat_missing": "Survivalの浄化水が登録されていません",
+  "item.dmzhideout.medical_supply_pack": "医療設備用消耗品パック",
+  "item.dmzhideout.workshop_supply_pack": "工作設備用消耗品パック",
+  "item.dmzhideout.facility_maintenance_kit": "設備整備キット",
+  "message.dmzhideout.service.supplies": "消耗品：%s / %s",
+  "message.dmzhideout.service.condition": "設備状態：%s / %s",
+  "message.dmzhideout.service.insufficient": "設備の補給・整備が必要：消耗品 %s / 必要 %s、状態 %s / 必要 %s",
+  "message.dmzhideout.service.full": "パックまたは整備キット1個分の空きがありません"
 }

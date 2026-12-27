@@ -1,0 +1,39 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "dmzloot"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "dmzloot:bolt"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "dmzloot:screw"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shapeless",
+        "ingredients": [
+          {
+            "item": "dmzloot:bolt"
+          },
+          {
+            "item": "dmzloot:screw"
+          },
+          {
+            "item": "minecraft:redstone"
+          }
+        ],
+        "result": {
+          "item": "dmzhideout:facility_maintenance_kit",
+          "count": 1
+        }
+      }
+    }
+  ]
+}

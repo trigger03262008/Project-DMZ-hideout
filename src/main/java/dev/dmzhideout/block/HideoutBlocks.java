@@ -96,6 +96,13 @@ public final class HideoutBlocks {
             ENTITIES.register("water_tank", () -> BlockEntityType.Builder.of(
                     WaterTankBlockEntity::new,WATER_TANK.get()).build(null));
 
+    public static final RegistryObject<Item> MEDICAL_SUPPLY_PACK = ITEMS.register("medical_supply_pack",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> WORKSHOP_SUPPLY_PACK = ITEMS.register("workshop_supply_pack",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> MAINTENANCE_KIT = ITEMS.register("facility_maintenance_kit",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+
     public static final RegistryObject<BlockEntityType<PoweredFacilityBlockEntity>> SALVAGE_POWER_ENTITY =
             ENTITIES.register("salvage_workbench", () -> BlockEntityType.Builder.of(
                     SalvageWorkbenchBlock::newPoweredEntity,
@@ -137,6 +144,9 @@ public final class HideoutBlocks {
                         output.accept(GENERATOR_ITEM.get());
                         output.accept(BATTERY_ITEM.get());
                         output.accept(WATER_TANK_ITEM.get());
+                        output.accept(MEDICAL_SUPPLY_PACK.get());
+                        output.accept(WORKSHOP_SUPPLY_PACK.get());
+                        output.accept(MAINTENANCE_KIT.get());
                     })
                     .build());
 

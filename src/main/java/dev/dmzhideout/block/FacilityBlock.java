@@ -81,6 +81,8 @@ public final class FacilityBlock extends BaseEntityBlock {
             if(!operational) dev.dmzhideout.construction.FacilityOperation.warn(sp);
             NetworkHooks.openScreen(sp, stash, pos);
         } else if (entity instanceof FacilityBlockEntity facility) {
+            if(kind==Kind.MED&&dev.dmzhideout.maintenance.FacilityService.replenish(sp,pos,sp.getItemInHand(hand),true))
+                return InteractionResult.CONSUME;
             NetworkHooks.openScreen(sp, facility, pos);
             if (kind == Kind.MED) {
                 dev.dmzhideout.water.MedicalResources.show(sp,facility);

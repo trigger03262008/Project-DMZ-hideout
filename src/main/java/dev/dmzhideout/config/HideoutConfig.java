@@ -26,6 +26,10 @@ public final class HideoutConfig {
     public static final ForgeConfigSpec.BooleanValue REQUIRE_FACILITY_WATER;
     public static final ForgeConfigSpec.IntValue MED_CRAFT_MB,MED_HEAL_MB;
 
+    public static final ForgeConfigSpec.BooleanValue REQUIRE_FACILITY_SUPPLIES,REQUIRE_FACILITY_MAINTENANCE;
+    public static final ForgeConfigSpec.IntValue MED_CRAFT_SUPPLIES,MED_HEAL_SUPPLIES,SALVAGE_SUPPLIES,REPAIR_SUPPLIES;
+    public static final ForgeConfigSpec.IntValue MED_CRAFT_WEAR,MED_HEAL_WEAR,SALVAGE_WEAR,REPAIR_WEAR;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.push("safeZone");
@@ -75,6 +79,21 @@ public final class HideoutConfig {
                 .define("requireFacilityWater",false);
         MED_CRAFT_MB=b.defineInRange("medicalCraftMb",100,1,4000);
         MED_HEAL_MB=b.defineInRange("medicalHealMb",500,1,4000);
+        b.pop();
+
+        b.push("maintenance");
+        REQUIRE_FACILITY_SUPPLIES=b.comment("Require consumable packs for medical and workshop operations; opt-in.")
+                .define("requireFacilitySupplies",false);
+        REQUIRE_FACILITY_MAINTENANCE=b.comment("Require replenishable condition, wear per successful operation; opt-in.")
+                .define("requireFacilityMaintenance",false);
+        MED_CRAFT_SUPPLIES=b.defineInRange("medicalCraftSupplies",1,1,100);
+        MED_HEAL_SUPPLIES=b.defineInRange("medicalHealSupplies",3,1,100);
+        SALVAGE_SUPPLIES=b.defineInRange("salvageSupplies",1,1,100);
+        REPAIR_SUPPLIES=b.defineInRange("repairSupplies",2,1,100);
+        MED_CRAFT_WEAR=b.defineInRange("medicalCraftWear",2,1,1000);
+        MED_HEAL_WEAR=b.defineInRange("medicalHealWear",5,1,1000);
+        SALVAGE_WEAR=b.defineInRange("salvageWear",3,1,1000);
+        REPAIR_WEAR=b.defineInRange("repairWear",5,1,1000);
         b.pop();
 
         b.push("visualization");

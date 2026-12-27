@@ -41,7 +41,7 @@ public final class SalvageCompat {
             }
             var dispatch=api.getMethod("useWorkbench",ServerPlayer.class,BlockPos.class);
             if(!salvage&&!repair)return Boolean.TRUE.equals(dispatch.invoke(null,player,pos));
-            var energy=dev.dmzhideout.power.FacilityPower.reserve(player,pos,salvage
+            var energy=dev.dmzhideout.maintenance.FacilityWorkResources.reserve(player,pos,salvage
                     ?dev.dmzhideout.power.FacilityPower.Operation.SALVAGE
                     :dev.dmzhideout.power.FacilityPower.Operation.REPAIR);
             if(energy==null)return true; // power-specific message already sent

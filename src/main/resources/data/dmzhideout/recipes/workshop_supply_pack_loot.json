@@ -1,0 +1,39 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "dmzloot"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "dmzloot:screw"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "dmzloot:scrap_plastic"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shapeless",
+        "ingredients": [
+          {
+            "item": "minecraft:flint"
+          },
+          {
+            "item": "dmzloot:screw"
+          },
+          {
+            "item": "dmzloot:scrap_plastic"
+          }
+        ],
+        "result": {
+          "item": "dmzhideout:workshop_supply_pack",
+          "count": 1
+        }
+      }
+    }
+  ]
+}
