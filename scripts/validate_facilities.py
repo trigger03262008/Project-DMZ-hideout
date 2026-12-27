@@ -114,3 +114,30 @@ print("Hideout v0.4.0 independent Creative Mode tab: OK")
 
 # PR #12 compatibility must coexist with the v0.8.x basket limit.
 assert "canBuyback" in trade and "previewItem" in trade and "menu.basketLimit()" in trade
+
+
+# v1.0.1: native power infrastructure is additive, with vanilla-only recipes.
+for name in ("solid_fuel_generator","battery_bank"):
+    assert '"'+name+'"' in registry
+    for prefix in ("blockstates","models/block","models/item"):
+        assert js(f"src/main/resources/assets/dmzhideout/{prefix}/{name}.json")
+    loot=js(f"src/main/resources/data/dmzhideout/loot_tables/blocks/{name}.json")
+    entry=loot["pools"][0]["entries"][0]
+    assert entry=={"type":"minecraft:item","name":"dmzhideout:"+name}
+    # No BlockEntityTag/energy/fuel copy on drop.
+    assert "functions" not in entry and "functions" not in loot["pools"][0]
+    recipe=js(f"src/main/resources/data/dmzhideout/recipes/{name}.json")
+    assert recipe["result"]=={"item":"dmzhideout:"+name,"count":1}
+    assert all(v["item"].startswith("minecraft:") for v in recipe["key"].values())
+    assert "dmzhideout:"+name in js("src/main/resources/data/minecraft/tags/blocks/mineable/pickaxe.json")["values"]
+    for locale in ("en_us","ja_jp"):
+        assert js(f"src/main/resources/assets/dmzhideout/lang/{locale}.json")["block.dmzhideout."+name]
+power=read("src/main/java/dev/dmzhideout/block/PowerBlockEntity.java")
+assert "ForgeCapabilities.ENERGY" in power and "serverThread()" in power
+assert "hasChunkAt(neighbor)" in power and "setChanged()" in power
+assert 'tag.putInt("Energy"' in power and 'tag.putInt("FuelTicks"' in power
+assert "refundOutput(sent-accepted" in power and "invalidateCaps()" in power
+block=read("src/main/java/dev/dmzhideout/block/PowerBlock.java")
+assert "HideoutApi.canModify" in block and "ForgeHooks.getBurnTime" in block and "held.shrink(1)" in block
+assert 'output.accept(GENERATOR_ITEM.get())' in registry and 'output.accept(BATTERY_ITEM.get())' in registry
+print("Native generator/battery registration, assets, recipes, persistent FE and fuel contracts: OK")

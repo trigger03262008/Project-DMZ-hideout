@@ -70,6 +70,23 @@ public final class HideoutBlocks {
                     () -> new BlockItem(SALVAGE_WORKBENCH.get(),
                             new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Block> GENERATOR = BLOCKS.register("solid_fuel_generator",
+            () -> new PowerBlock(true, BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(4.0F, 8.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> BATTERY = BLOCKS.register("battery_bank",
+            () -> new PowerBlock(false, BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(4.0F, 8.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Item> GENERATOR_ITEM = ITEMS.register("solid_fuel_generator",
+            () -> new BlockItem(GENERATOR.get(), new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> BATTERY_ITEM = ITEMS.register("battery_bank",
+            () -> new BlockItem(BATTERY.get(), new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<BlockEntityType<PowerBlockEntity>> GENERATOR_ENTITY =
+            ENTITIES.register("solid_fuel_generator", () -> BlockEntityType.Builder.of(
+                    (pos,state)->new PowerBlockEntity(pos,state,true),GENERATOR.get()).build(null));
+    public static final RegistryObject<BlockEntityType<PowerBlockEntity>> BATTERY_ENTITY =
+            ENTITIES.register("battery_bank", () -> BlockEntityType.Builder.of(
+                    (pos,state)->new PowerBlockEntity(pos,state,false),BATTERY.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<StashBlockEntity>> STASH_ENTITY =
             ENTITIES.register("stash", () -> BlockEntityType.Builder.of(
                     StashBlockEntity::new, STASH.get()).build(null));
@@ -103,6 +120,8 @@ public final class HideoutBlocks {
                         output.accept(MED_ITEM.get());
                         output.accept(TRADING_ITEM.get());
                         output.accept(SALVAGE_WORKBENCH_ITEM.get());
+                        output.accept(GENERATOR_ITEM.get());
+                        output.accept(BATTERY_ITEM.get());
                     })
                     .build());
 

@@ -96,5 +96,12 @@
   "message.dmzhideout.salvage.integration_failed": "Lootとの連携または処理に失敗しました。",
   "message.dmzhideout.upgrade.no_recipe": "この設備の強化条件が無効、または未定義です。",
   "message.dmzhideout.upgrade.data_quote": "Lv.%sへの強化（コアLv.%s以上）：",
-  "screen.dmzhideout.upgrade.no_recipe": "強化条件が未定義・無効"
+  "screen.dmzhideout.upgrade.no_recipe": "強化条件が未定義・無効",
+  "block.dmzhideout.solid_fuel_generator": "固体燃料発電機",
+  "block.dmzhideout.battery_bank": "蓄電池バンク",
+  "message.dmzhideout.power.denied": "電力設備：権限がありません",
+  "message.dmzhideout.power.invalid_fuel": "容器を残さない固体燃料を使用してください。",
+  "message.dmzhideout.power.full_fuel": "燃料バッファが満杯です。",
+  "message.dmzhideout.power.generator_status": "発電機：%s / %s FE | 残り燃料：%s tick",
+  "message.dmzhideout.power.battery_status": "蓄電池：%s / %s FE"
 }

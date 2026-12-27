@@ -219,3 +219,12 @@ gradle clean build --no-daemon --max-workers=1
 ```
 
 Expected output `build/libs/project-dmz-hideout-0.3.0.jar`. GitHub Actions builds and publishes a downloadable JAR.
+
+
+## v1.0.1 — Native power infrastructure
+
+- Two craftable standalone devices: solid fuel generator (40 FE/t, 16,000 FE buffer) and battery bank (160,000 FE). Fuel is inserted one item per right-click using vanilla furnace burn time; container-returning fuels are not accepted. Empty-hand or sneak-right-click displays status.
+- Connect the generator adjacent to the top or side of a battery. Generator outputs all six faces; battery accepts top/sides and outputs underneath. Input/output are independently capped at 80 FE/t across both automated transfers and Forge Energy capability access. No forced chunk loads. Fuel pauses when full.
+- Energy and remaining burn ticks are saved in block entities; breaking drops an empty device. This prevents energy/fuel duplication through block drops. Player use respects existing zone ownership. Automated FE connections are physical interfaces, not player-authenticated permissions.
+- Interim values and vanilla recipes are provisional. Existing Med, Stash, Trading and Salvage operations remain unchanged; no facility requires power yet. Dedicated IE/Create/fuel integration and facility operation gates follow in v1.0.2.
+- CI is deliberately deferred on the infrastructure development branch until v1.1.0; pure conservation and resource checks run locally.

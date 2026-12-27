@@ -96,5 +96,12 @@
   "message.dmzhideout.salvage.integration_failed": "Loot integration or operation failed.",
   "message.dmzhideout.upgrade.no_recipe": "Upgrade definition is disabled or missing.",
   "message.dmzhideout.upgrade.data_quote": "Upgrade to Lv. %s (Core Lv. %s or higher):",
-  "screen.dmzhideout.upgrade.no_recipe": "Upgrade unavailable: no definition"
+  "screen.dmzhideout.upgrade.no_recipe": "Upgrade unavailable: no definition",
+  "block.dmzhideout.solid_fuel_generator": "Solid Fuel Generator",
+  "block.dmzhideout.battery_bank": "Battery Bank",
+  "message.dmzhideout.power.denied": "Power equipment: access denied",
+  "message.dmzhideout.power.invalid_fuel": "Use a solid furnace fuel without a container.",
+  "message.dmzhideout.power.full_fuel": "Fuel buffer is full.",
+  "message.dmzhideout.power.generator_status": "Generator: %s / %s FE | Fuel: %s ticks",
+  "message.dmzhideout.power.battery_status": "Battery: %s / %s FE"
 }
