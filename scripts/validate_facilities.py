@@ -163,3 +163,21 @@ for recipe,mod in (("solid_fuel_generator_ie","immersiveengineering"),("battery_
         if not ingredient["item"].startswith("minecraft:"):
             assert {"type":"forge:item_exists","item":ingredient["item"]} in r["conditions"]
 print("Facility FE input, optional power gating, transaction and optional recipe contracts: OK")
+
+# v1.0.3: autonomous-free water storage with a finite, water-only Forge fluid port.
+assert '"water_tank"' in registry and 'output.accept(WATER_TANK_ITEM.get())' in registry
+for prefix in ("blockstates","models/block","models/item"):
+    assert js(f"src/main/resources/assets/dmzhideout/{prefix}/water_tank.json")
+entry=js("src/main/resources/data/dmzhideout/loot_tables/blocks/water_tank.json")["pools"][0]["entries"][0]
+assert entry=={"type":"minecraft:item","name":"dmzhideout:water_tank"}
+assert js("src/main/resources/data/dmzhideout/recipes/water_tank.json")["result"]["item"]=="dmzhideout:water_tank"
+assert "dmzhideout:water_tank" in js("src/main/resources/data/minecraft/tags/blocks/mineable/pickaxe.json")["values"]
+for locale in ("en_us","ja_jp"):
+    assert js(f"src/main/resources/assets/dmzhideout/lang/{locale}.json")["block.dmzhideout.water_tank"]
+tank=read("src/main/java/dev/dmzhideout/block/WaterTankBlockEntity.java")
+tankblock=read("src/main/java/dev/dmzhideout/block/WaterTankBlock.java")
+assert "ForgeCapabilities.FLUID_HANDLER" in tank and "Fluids.WATER" in tank
+assert 'tag.putInt("StoredWater"' in tank and 'tag.getInt("StoredWater")' in tank
+assert "serverThread()" in tank and "action.simulate()" in tank and "invalidateCaps()" in tank
+assert "HideoutApi.canModify" in tankblock and "ItemUtils.createFilledResult" in tankblock
+print("Water tank registration, finite storage, sided ports and bucket contracts: OK")

@@ -105,5 +105,9 @@
   "message.dmzhideout.power.generator_status": "Generator: %s / %s FE | Fuel: %s ticks",
   "message.dmzhideout.power.battery_status": "Battery: %s / %s FE",
   "message.dmzhideout.power.insufficient": "Insufficient facility power: %s / %s FE",
-  "message.dmzhideout.power.facility": "Facility energy: %s / %s FE"
+  "message.dmzhideout.power.facility": "Facility energy: %s / %s FE",
+  "block.dmzhideout.water_tank": "Water Tank",
+  "message.dmzhideout.water.status": "Water tank: %s / %s mB",
+  "message.dmzhideout.water.full": "Not enough space for a bucket of water",
+  "message.dmzhideout.water.empty": "Not enough water to fill a bucket"
 }

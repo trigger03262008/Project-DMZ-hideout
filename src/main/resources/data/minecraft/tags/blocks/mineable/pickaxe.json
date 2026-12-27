@@ -6,6 +6,7 @@
     "dmzhideout:med_station",
     "dmzhideout:trading_center",
     "dmzhideout:solid_fuel_generator",
-    "dmzhideout:battery_bank"
+    "dmzhideout:battery_bank",
+    "dmzhideout:water_tank"
   ]
 }

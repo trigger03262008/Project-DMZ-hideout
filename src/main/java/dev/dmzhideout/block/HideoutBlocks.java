@@ -87,6 +87,15 @@ public final class HideoutBlocks {
             ENTITIES.register("battery_bank", () -> BlockEntityType.Builder.of(
                     (pos,state)->new PowerBlockEntity(pos,state,false),BATTERY.get()).build(null));
 
+    public static final RegistryObject<Block> WATER_TANK = BLOCKS.register("water_tank",
+            () -> new WaterTankBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(4.0F,8.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Item> WATER_TANK_ITEM = ITEMS.register("water_tank",
+            () -> new BlockItem(WATER_TANK.get(),new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<BlockEntityType<WaterTankBlockEntity>> WATER_TANK_ENTITY =
+            ENTITIES.register("water_tank", () -> BlockEntityType.Builder.of(
+                    WaterTankBlockEntity::new,WATER_TANK.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<PoweredFacilityBlockEntity>> SALVAGE_POWER_ENTITY =
             ENTITIES.register("salvage_workbench", () -> BlockEntityType.Builder.of(
                     SalvageWorkbenchBlock::newPoweredEntity,
@@ -127,6 +136,7 @@ public final class HideoutBlocks {
                         output.accept(SALVAGE_WORKBENCH_ITEM.get());
                         output.accept(GENERATOR_ITEM.get());
                         output.accept(BATTERY_ITEM.get());
+                        output.accept(WATER_TANK_ITEM.get());
                     })
                     .build());
 

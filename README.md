@@ -237,3 +237,11 @@ Expected output `build/libs/project-dmz-hideout-0.3.0.jar`. GitHub Actions build
 - Server config `[power]` / `requireFacilityPower` is false by default for backward compatibility. Enable it to charge 240 FE per medical craft, 800 FE per paid treatment, 120 FE per salvage and 400 FE per tool repair; all costs configurable. Viewing menus, trade and stash remain unpowered.
 - Operation energy is reserved server-side before mutation; ordinary failed operations refund it. Loot no-op repairs/help do not consume power. Medical station opening and sneak-use of the empty-handed salvage bench display stored FE when power is required.
 - Full Forge build, old-world migration, industrial-mod integration and restart smoke testing are deferred to the v1.1.0 infrastructure CI checkpoint.
+
+## v1.0.3 — Water storage infrastructure
+
+- Craftable standalone water tank, 16,000 mB (16 buckets). Right-click with a vanilla water bucket to deposit exactly 1,000 mB, or an empty bucket to withdraw exactly 1,000 mB. Sneak-use displays the balance without transferring. Non-water or tagged fluids are rejected.
+- Standard Forge Fluid capability: top/sides fill, bottom drains, unsided access is read-only. Compatible fluid pipes can interact without a hard dependency; a pipe/pump is required for automated transfer. No passive generation, world-water suction, or chunk loading.
+- Water persists in block entity NBT; breaking drops an empty tank. Manual interactions use existing Hideout ownership. External pipes are physical, not player-authenticated.
+- The stored fluid is vanilla water, not purified Survival drinking water. Facility water demands, purification/Survival bridges and industrial pipe integration testing are later steps. Existing facilities and saves retain their previous behavior.
+- Tank capacity and crafting cost are provisional. Forge build and runtime CI are deferred to v1.1.0.
