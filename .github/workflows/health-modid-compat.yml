@@ -33,6 +33,8 @@ jobs:
         with: {gradle-version: '8.8'}
       - name: Compile and check migration candidate (not a release)
         run: gradle clean build --no-daemon --max-workers=1 --stacktrace
+      - name: Validate existing data and API contract
+        run: python3 scripts/validate_facilities.py && python3 scripts/validate_med_levels.py
       - uses: actions/upload-artifact@v4
         with:
           name: health-modid-migration-candidate

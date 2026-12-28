@@ -8,7 +8,7 @@ for tier,names in expected.items():
         assert data["minimum_station_tier"]==tier
         assert data["id"]=="dmzhideout:"+name
         assert data["output"]=="dmzcore:"+name
-        assert data["required_mods"]==["dmzcore"]
+        assert data["required_mods"]==["dmzhealth"]
         assert data["count"]==1 and data["ingredients"]
         assert all(x["count"]>0 for x in data["ingredients"])
 print("Medical recipe assets: OK")

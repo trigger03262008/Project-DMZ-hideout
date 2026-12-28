@@ -32,7 +32,7 @@ for locale in ("en_us","ja_jp"):
 
 recipe=js("src/main/resources/data/dmzhideout/med_recipes/bandage.json")
 assert recipe["id"]=="dmzhideout:bandage"
-assert recipe["required_mods"]==["dmzcore"]
+assert recipe["required_mods"]==["dmzhealth"]
 assert recipe["output"]=="dmzcore:bandage"
 assert recipe["count"]==1
 assert len(recipe["ingredients"])>=1
