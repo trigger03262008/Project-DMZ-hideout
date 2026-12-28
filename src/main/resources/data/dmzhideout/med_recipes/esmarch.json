@@ -3,7 +3,7 @@
   "id": "dmzhideout:esmarch",
   "label": "エスマルヒ止血帯 / Esmarch",
   "required_mods": [
-    "dmzcore"
+    "dmzhealth"
   ],
   "output": "dmzcore:esmarch",
   "count": 1,

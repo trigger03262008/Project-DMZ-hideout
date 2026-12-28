@@ -210,7 +210,7 @@ public final class MedScreen extends AbstractContainerScreen<MedMenu> {
             label(g,"全身HP・血液・出血・骨折・痛みを回復",275,114,GRAY,219);
             label(g,"治療費",275,152,GRAY,200);
             int amount=menu.quote();
-            boolean connected=ModList.get().isLoaded("dmzcore") &&
+            boolean connected=dev.dmzhideout.compat.HealthModIdentity.isLoaded("dmzhealth") &&
                     ModList.get().isLoaded("dmzpda");
             String price=!connected?"Health + P.D.Aが必要":
                     amount<0?"治療情報を取得できません":

@@ -3,7 +3,7 @@
   "id": "dmzhideout:grizzly",
   "label": "Grizzly医療キット / Grizzly",
   "required_mods": [
-    "dmzcore"
+    "dmzhealth"
   ],
   "output": "dmzcore:grizzly",
   "count": 1,

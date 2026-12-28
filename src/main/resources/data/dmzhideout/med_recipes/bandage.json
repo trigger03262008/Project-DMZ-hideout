@@ -3,7 +3,7 @@
   "id": "dmzhideout:bandage",
   "label": "包帯 / Bandage",
   "required_mods": [
-    "dmzcore"
+    "dmzhealth"
   ],
   "output": "dmzcore:bandage",
   "count": 1,

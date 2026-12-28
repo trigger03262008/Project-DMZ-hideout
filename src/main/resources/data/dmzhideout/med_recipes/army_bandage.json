@@ -3,7 +3,7 @@
   "id": "dmzhideout:army_bandage",
   "label": "軍用包帯 / Army Bandage",
   "required_mods": [
-    "dmzcore"
+    "dmzhealth"
   ],
   "output": "dmzcore:army_bandage",
   "count": 1,

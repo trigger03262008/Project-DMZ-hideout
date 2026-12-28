@@ -47,8 +47,8 @@ public final class HideoutServerDataSmoke {
     private static void require(boolean ok,String detail){if(!ok)throw new IllegalStateException(detail);}
     private static void run(ServerLevel level){
         if(Boolean.getBoolean("dmzhideout.integrationSmoke")){
-            for(String id:java.util.List.of("dmzpda","dmzcore","dmzinventory","dmztraders","dmzloot"))
-                require(net.minecraftforge.fml.ModList.get().isLoaded(id),"missing dependency "+id);
+            for(String id:java.util.List.of("dmzpda","dmzhealth","dmzinventory","dmztraders","dmzloot"))
+                require(dev.dmzhideout.compat.HealthModIdentity.isLoaded(id),"missing dependency "+id);
             require(dev.dmzhideout.med.MedRecipes.snapshot().size()>=10,"medical recipe registry");
             require(dev.dmzhideout.compat.TradingCompat.traderExists("dmztraders:field_medic"),"trader registry");
         }

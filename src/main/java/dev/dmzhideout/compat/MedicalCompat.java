@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 /**
- * Optional Health (dmzcore) + P.D.A cash integration.
+ * Optional Health (dmzhealth / legacy dmzcore) + P.D.A cash integration.
  *
  * Prefer the v1.1.4+ public Health API. Earlier Health v1.1.x builds do not
  * provide the two treatment methods; use their existing public state storage
@@ -40,7 +40,7 @@ public final class MedicalCompat {
     }
 
     public static int quote(ServerPlayer player) {
-        if(player==null||player.level().isClientSide||!ModList.get().isLoaded("dmzcore"))
+        if(player==null||player.level().isClientSide||!dev.dmzhideout.compat.HealthModIdentity.isLoaded("dmzhealth"))
             return -1;
         try {
             Object value=invoke(API,"quoteFullTreatment",

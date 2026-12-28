@@ -3,7 +3,7 @@
   "id": "dmzhideout:simple_splint",
   "label": "簡易添え木 / Simple Splint",
   "required_mods": [
-    "dmzcore"
+    "dmzhealth"
   ],
   "output": "dmzcore:simple_splint",
   "count": 1,

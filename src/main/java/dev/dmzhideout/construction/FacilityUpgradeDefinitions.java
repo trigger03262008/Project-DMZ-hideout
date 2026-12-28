@@ -63,7 +63,7 @@ public final class FacilityUpgradeDefinitions {
                                 for(var mod:mods) {
                                     if(!mod.isJsonPrimitive() || !mod.getAsJsonPrimitive().isString())
                                         throw new IllegalArgumentException("Expected mod ID");
-                                    if(!ModList.get().isLoaded(mod.getAsString()))available=false;
+                                    if(!dev.dmzhideout.compat.HealthModIdentity.isLoaded(mod.getAsString()))available=false;
                                 }
                             }
                             if(!available)continue;

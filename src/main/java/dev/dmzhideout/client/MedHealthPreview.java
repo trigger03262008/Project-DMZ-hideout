@@ -11,7 +11,7 @@ public final class MedHealthPreview {
     private MedHealthPreview() { }
 
     public static List<Part> parts() {
-        if(!ModList.get().isLoaded("dmzcore"))return List.of();
+        if(!dev.dmzhideout.compat.HealthModIdentity.isLoaded("dmzhealth"))return List.of();
         try {
             Class<?> bodyPart=Class.forName("dev.dmzcore.health.BodyPart");
             Object snapshot=Class.forName("dev.dmzcore.client.ClientBodyCache")

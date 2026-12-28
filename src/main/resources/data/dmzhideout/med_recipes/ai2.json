@@ -3,7 +3,7 @@
   "id": "dmzhideout:ai2",
   "label": "AI-2医療キット / AI-2",
   "required_mods": [
-    "dmzcore"
+    "dmzhealth"
   ],
   "output": "dmzcore:ai2",
   "count": 1,

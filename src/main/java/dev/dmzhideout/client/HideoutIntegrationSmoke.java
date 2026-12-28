@@ -44,7 +44,7 @@ final class HideoutIntegrationSmoke {
             Path actual=mc.gameDirectory.toPath().toRealPath(),expected=Path.of(System.getProperty("dmzhideout.clientSmokeDirectory")).toRealPath();
             require(actual.equals(expected)&&actual.getFileName().toString().equals("run-client-smoke")&&!Files.exists(actual.resolve("saves").resolve(SAVE)),"unsafe fixture directory");
         }catch(java.io.IOException e){throw new IllegalStateException(e);}
-        for(String id:java.util.List.of("dmzpda","dmzcore","dmzinventory","dmztraders","dmzloot"))require(ModList.get().isLoaded(id),"missing "+id);
+        for(String id:java.util.List.of("dmzpda","dmzhealth","dmzinventory","dmztraders","dmzloot"))require(dev.dmzhideout.compat.HealthModIdentity.isLoaded(id),"missing "+id);
         var f=new HideoutIntegrationSmoke();
         mc.createWorldOpenFlows().createFreshLevel(SAVE,new LevelSettings(SAVE,GameType.SURVIVAL,false,Difficulty.PEACEFUL,true,new GameRules(),WorldDataConfiguration.DEFAULT),
                 new WorldOptions(2L,false,false),registries->registries.registryOrThrow(Registries.WORLD_PRESET)

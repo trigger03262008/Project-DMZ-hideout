@@ -3,7 +3,7 @@
   "id": "dmzhideout:aluminum_splint",
   "label": "アルミスプリント / Aluminum Splint",
   "required_mods": [
-    "dmzcore"
+    "dmzhealth"
   ],
   "output": "dmzcore:aluminum_splint",
   "count": 1,

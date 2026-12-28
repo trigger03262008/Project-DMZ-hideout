@@ -52,7 +52,7 @@ public final class MedRecipes {
                         JsonObject json=entry.getValue().getAsJsonObject();
                         if(json.has("enabled")&&!json.get("enabled").getAsBoolean())return;
                         if(json.has("required_mods")) for(JsonElement m:json.getAsJsonArray("required_mods"))
-                            if(!ModList.get().isLoaded(m.getAsString()))return;
+                            if(!dev.dmzhideout.compat.HealthModIdentity.isLoaded(m.getAsString()))return;
                         if(next.size()>=64)throw new IllegalArgumentException("Too many recipes");
                         String id=json.has("id")?json.get("id").getAsString():
                                 entry.getKey().toString();

@@ -3,7 +3,7 @@
   "id": "dmzhideout:cms",
   "label": "CMS手術キット / CMS",
   "required_mods": [
-    "dmzcore"
+    "dmzhealth"
   ],
   "output": "dmzcore:cms",
   "count": 1,

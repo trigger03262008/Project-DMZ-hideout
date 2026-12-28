@@ -3,7 +3,7 @@
   "id": "dmzhideout:cat",
   "label": "CAT止血帯 / CAT",
   "required_mods": [
-    "dmzcore"
+    "dmzhealth"
   ],
   "output": "dmzcore:cat",
   "count": 1,

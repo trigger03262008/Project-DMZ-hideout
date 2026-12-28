@@ -3,7 +3,7 @@
   "id": "dmzhideout:ifak",
   "label": "IFAK医療キット / IFAK",
   "required_mods": [
-    "dmzcore"
+    "dmzhealth"
   ],
   "output": "dmzcore:ifak",
   "count": 1,
